@@ -19,13 +19,19 @@ public struct LocateObject: Codable, JSONEncodable, Hashable {
     public var inputLon: Double?
     public var nodes: [LocateNode]?
     public var edges: [LocateEdge]?
+    /** Nearby edges are sometimes filtered out based on heading or `search_filter.level`. This array lists the rejects, if any. */
+    public var filteredEdges: [LocateEdge]?
+    /** In verbose output, the reason no results could be returned for the input location. */
+    public var reason: String?
 
-    public init(id: String? = nil, inputLat: Double? = nil, inputLon: Double? = nil, nodes: [LocateNode]? = nil, edges: [LocateEdge]? = nil) {
+    public init(id: String? = nil, inputLat: Double? = nil, inputLon: Double? = nil, nodes: [LocateNode]? = nil, edges: [LocateEdge]? = nil, filteredEdges: [LocateEdge]? = nil, reason: String? = nil) {
         self.id = id
         self.inputLat = inputLat
         self.inputLon = inputLon
         self.nodes = nodes
         self.edges = edges
+        self.filteredEdges = filteredEdges
+        self.reason = reason
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -34,6 +40,8 @@ public struct LocateObject: Codable, JSONEncodable, Hashable {
         case inputLon = "input_lon"
         case nodes
         case edges
+        case filteredEdges = "filtered_edges"
+        case reason
     }
 
     // Encodable protocol methods
@@ -45,6 +53,8 @@ public struct LocateObject: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(inputLon, forKey: .inputLon)
         try container.encodeIfPresent(nodes, forKey: .nodes)
         try container.encodeIfPresent(edges, forKey: .edges)
+        try container.encodeIfPresent(filteredEdges, forKey: .filteredEdges)
+        try container.encodeIfPresent(reason, forKey: .reason)
     }
 }
 

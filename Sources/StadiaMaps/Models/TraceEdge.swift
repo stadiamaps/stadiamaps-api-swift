@@ -11,6 +11,11 @@ import Foundation
 #endif
 
 public struct TraceEdge: Codable, JSONEncodable, Hashable {
+    public enum SpeedType: String, Codable, CaseIterable {
+        case tagged
+        case classified
+    }
+
     public enum Surface: String, Codable, CaseIterable {
         case pavedSmooth = "paved_smooth"
         case paved
@@ -69,12 +74,30 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         case _none = "none"
     }
 
+    public enum HovType: String, Codable, CaseIterable {
+        case hov2 = "HOV-2"
+        case hov3 = "HOV-3"
+    }
+
+    public static let sourcePercentAlongRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let targetPercentAlongRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let curvatureRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 15, exclusiveMaximum: false, multipleOf: nil)
     /** The name(s) of the road at this edge, if any. */
     public var names: [String]?
-    /** The length of this edge in `units`. */
+    /** The length of the matched portion of this edge in `units`. */
     public var length: Double?
-    /** The speed of this edge in `units`/hr, in terms of average/free-flow speed for routing purposes. This is affected by any number of factors such as the road service, vehicle type, etc. and not just the posted speed limits. */
+    /** Fraction along the edge where a partial match begins. */
+    public var sourcePercentAlong: Double?
+    /** Fraction along the edge where a partial match ends. */
+    public var targetPercentAlong: Double?
+    /** The speed for traversing this edge in the requested distance units per hour. It is calculated using the routing profile, costing options, and traffic sources enabled for the request. */
     public var speed: Int?
+    /** Whether the base speed comes from a speed tag or from road classification. */
+    public var speedType: SpeedType?
+    /** Flow speeds blended with current conditions. Available only for requests using live traffic. */
+    public var speedsFaded: TraceSpeeds?
+    /** Raw flow speeds for the traffic sources available to the request. */
+    public var speedsNonFaded: TraceSpeeds?
     public var roadClass: RoadClass?
     /** The direction at the beginning of an edge. The units are degrees clockwise from north. */
     public var beginHeading: Int?
@@ -111,6 +134,10 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
     public var id: Int64?
     /** The way identifier of the edge in OSM. */
     public var wayId: Int64?
+    /** OSM node identifier at the beginning of the edge. */
+    public var nodeId: Int64?
+    /** The edge's curvature factor. */
+    public var curvature: Int?
     /** The weighted grade factor. The weighted grade is derived from elevation data. It is a measure used for hill avoidance in routing - sort of a relative energy use along an edge. But since an edge can possibly go up and down over several hills, it might not equate to what you would normally think of as grade. */
     public var weightedGrade: Double?
     /** The maximum upward slope. A value of 32768 indicates no elevation data is available for this edge. */
@@ -123,24 +150,41 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
     public var laneCount: Int?
     /** The type of cycle lane (if any) along this edge. */
     public var cycleLane: CycleLane?
-    /** The type of bicycle network, if any. This is an integer comprised of constants bitwise or'd together. For example, a route that's part of both a local and mountain network would have a value of 12. 1 - National 2 - Regional 4 - Local 8 - Mountain */
+    /** The type of bicycle network, if any. This is an integer comprised of constants bitwise or'd together. For example, a route that's part of both a local and mountain network would have a value of 12.  * 1 - National * 2 - Regional * 4 - Local * 8 - Mountain */
     public var bicycleNetwork: Int?
-    /** The difficulty of the hiking trail according to the SAC scale. 0 - No Sac Scale 1 - Hiking 2 - Mountain hiking 3 - Demanding mountain hiking 4 - Alpine hiking 5 - Demanding alpine hiking 6 - Difficult alpine hiking */
+    /** The difficulty of the hiking trail according to the SAC scale.  * 0 - No Sac Scale * 1 - Hiking * 2 - Mountain hiking * 3 - Demanding mountain hiking * 4 - Alpine hiking * 5 - Demanding alpine hiking * 6 - Difficult alpine hiking */
     public var sacScale: Int?
     public var sidewalk: Sidewalk?
+    /** Whether the edge has a shoulder. */
+    public var shoulder: Bool?
     public var density: Int?
     /** The speed limit along the edge measured in `units`/hr. This may be either an integer or the string \"unlimited\" if speed limit data is available. If absent, there is no speed limit data available. */
-    public var speedLimit: Int?
+    public var speedLimit: SpeedLimit?
     /** The truck speed of this edge in `units`/hr, in terms of average/free-flow speed for routing purposes. This is affected by any number of factors such as the road service, vehicle type, etc. and not just the posted speed limits. */
     public var truckSpeed: Int?
     /** True if the edge is part of a truck route/network. */
     public var truckRoute: Bool?
+    /** Whether the edge crosses a country boundary. */
+    public var countryCrossing: Bool?
+    /** Whether the edge is traversed in the direction of its source geometry. */
+    public var forward: Bool?
+    /** Whether the edge has a traffic signal in its direction of travel. */
+    public var trafficSignal: Bool?
+    /** The high-occupancy vehicle designation, when `edge.hov_type` is included. */
+    public var hovType: HovType?
+    /** Inclusive ranges of floor levels associated with the edge. */
+    public var levels: [EdgeLevelRange]?
     public var endNode: EndNode?
 
-    public init(names: [String]? = nil, length: Double? = nil, speed: Int? = nil, roadClass: RoadClass? = nil, beginHeading: Int? = nil, endHeading: Int? = nil, beginShapeIndex: Int? = nil, endShapeIndex: Int? = nil, traversability: Traversability? = nil, use: EdgeUse? = nil, toll: Bool? = nil, unpaved: Bool? = nil, tunnel: Bool? = nil, bridge: Bool? = nil, roundabout: Bool? = nil, internalIntersection: Bool? = nil, driveOnRight: Bool? = nil, surface: Surface? = nil, sign: EdgeSign? = nil, travelMode: TravelMode? = nil, vehicleType: VehicleType? = nil, pedestrianType: PedestrianType? = nil, bicycleType: BicycleType? = nil, transitType: TransitType? = nil, id: Int64? = nil, wayId: Int64? = nil, weightedGrade: Double? = nil, maxUpwardGrade: Int? = nil, maxDownwardGrade: Int? = nil, meanElevation: Int? = nil, laneCount: Int? = nil, cycleLane: CycleLane? = nil, bicycleNetwork: Int? = nil, sacScale: Int? = nil, sidewalk: Sidewalk? = nil, density: Int? = nil, speedLimit: Int? = nil, truckSpeed: Int? = nil, truckRoute: Bool? = nil, endNode: EndNode? = nil) {
+    public init(names: [String]? = nil, length: Double? = nil, sourcePercentAlong: Double? = nil, targetPercentAlong: Double? = nil, speed: Int? = nil, speedType: SpeedType? = nil, speedsFaded: TraceSpeeds? = nil, speedsNonFaded: TraceSpeeds? = nil, roadClass: RoadClass? = nil, beginHeading: Int? = nil, endHeading: Int? = nil, beginShapeIndex: Int? = nil, endShapeIndex: Int? = nil, traversability: Traversability? = nil, use: EdgeUse? = nil, toll: Bool? = nil, unpaved: Bool? = nil, tunnel: Bool? = nil, bridge: Bool? = nil, roundabout: Bool? = nil, internalIntersection: Bool? = nil, driveOnRight: Bool? = nil, surface: Surface? = nil, sign: EdgeSign? = nil, travelMode: TravelMode? = nil, vehicleType: VehicleType? = nil, pedestrianType: PedestrianType? = nil, bicycleType: BicycleType? = nil, transitType: TransitType? = nil, id: Int64? = nil, wayId: Int64? = nil, nodeId: Int64? = nil, curvature: Int? = nil, weightedGrade: Double? = nil, maxUpwardGrade: Int? = nil, maxDownwardGrade: Int? = nil, meanElevation: Int? = nil, laneCount: Int? = nil, cycleLane: CycleLane? = nil, bicycleNetwork: Int? = nil, sacScale: Int? = nil, sidewalk: Sidewalk? = nil, shoulder: Bool? = nil, density: Int? = nil, speedLimit: SpeedLimit? = nil, truckSpeed: Int? = nil, truckRoute: Bool? = nil, countryCrossing: Bool? = nil, forward: Bool? = nil, trafficSignal: Bool? = nil, hovType: HovType? = nil, levels: [EdgeLevelRange]? = nil, endNode: EndNode? = nil) {
         self.names = names
         self.length = length
+        self.sourcePercentAlong = sourcePercentAlong
+        self.targetPercentAlong = targetPercentAlong
         self.speed = speed
+        self.speedType = speedType
+        self.speedsFaded = speedsFaded
+        self.speedsNonFaded = speedsNonFaded
         self.roadClass = roadClass
         self.beginHeading = beginHeading
         self.endHeading = endHeading
@@ -164,6 +208,8 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         self.transitType = transitType
         self.id = id
         self.wayId = wayId
+        self.nodeId = nodeId
+        self.curvature = curvature
         self.weightedGrade = weightedGrade
         self.maxUpwardGrade = maxUpwardGrade
         self.maxDownwardGrade = maxDownwardGrade
@@ -173,17 +219,28 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         self.bicycleNetwork = bicycleNetwork
         self.sacScale = sacScale
         self.sidewalk = sidewalk
+        self.shoulder = shoulder
         self.density = density
         self.speedLimit = speedLimit
         self.truckSpeed = truckSpeed
         self.truckRoute = truckRoute
+        self.countryCrossing = countryCrossing
+        self.forward = forward
+        self.trafficSignal = trafficSignal
+        self.hovType = hovType
+        self.levels = levels
         self.endNode = endNode
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case names
         case length
+        case sourcePercentAlong = "source_percent_along"
+        case targetPercentAlong = "target_percent_along"
         case speed
+        case speedType = "speed_type"
+        case speedsFaded = "speeds_faded"
+        case speedsNonFaded = "speeds_non_faded"
         case roadClass = "road_class"
         case beginHeading = "begin_heading"
         case endHeading = "end_heading"
@@ -207,6 +264,8 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         case transitType = "transit_type"
         case id
         case wayId = "way_id"
+        case nodeId = "node_id"
+        case curvature
         case weightedGrade = "weighted_grade"
         case maxUpwardGrade = "max_upward_grade"
         case maxDownwardGrade = "max_downward_grade"
@@ -216,10 +275,16 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         case bicycleNetwork = "bicycle_network"
         case sacScale = "sac_scale"
         case sidewalk
+        case shoulder
         case density
         case speedLimit = "speed_limit"
         case truckSpeed = "truck_speed"
         case truckRoute = "truck_route"
+        case countryCrossing = "country_crossing"
+        case forward
+        case trafficSignal = "traffic_signal"
+        case hovType = "hov_type"
+        case levels
         case endNode = "end_node"
     }
 
@@ -229,7 +294,12 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(names, forKey: .names)
         try container.encodeIfPresent(length, forKey: .length)
+        try container.encodeIfPresent(sourcePercentAlong, forKey: .sourcePercentAlong)
+        try container.encodeIfPresent(targetPercentAlong, forKey: .targetPercentAlong)
         try container.encodeIfPresent(speed, forKey: .speed)
+        try container.encodeIfPresent(speedType, forKey: .speedType)
+        try container.encodeIfPresent(speedsFaded, forKey: .speedsFaded)
+        try container.encodeIfPresent(speedsNonFaded, forKey: .speedsNonFaded)
         try container.encodeIfPresent(roadClass, forKey: .roadClass)
         try container.encodeIfPresent(beginHeading, forKey: .beginHeading)
         try container.encodeIfPresent(endHeading, forKey: .endHeading)
@@ -253,6 +323,8 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(transitType, forKey: .transitType)
         try container.encodeIfPresent(id, forKey: .id)
         try container.encodeIfPresent(wayId, forKey: .wayId)
+        try container.encodeIfPresent(nodeId, forKey: .nodeId)
+        try container.encodeIfPresent(curvature, forKey: .curvature)
         try container.encodeIfPresent(weightedGrade, forKey: .weightedGrade)
         try container.encodeIfPresent(maxUpwardGrade, forKey: .maxUpwardGrade)
         try container.encodeIfPresent(maxDownwardGrade, forKey: .maxDownwardGrade)
@@ -262,10 +334,16 @@ public struct TraceEdge: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(bicycleNetwork, forKey: .bicycleNetwork)
         try container.encodeIfPresent(sacScale, forKey: .sacScale)
         try container.encodeIfPresent(sidewalk, forKey: .sidewalk)
+        try container.encodeIfPresent(shoulder, forKey: .shoulder)
         try container.encodeIfPresent(density, forKey: .density)
         try container.encodeIfPresent(speedLimit, forKey: .speedLimit)
         try container.encodeIfPresent(truckSpeed, forKey: .truckSpeed)
         try container.encodeIfPresent(truckRoute, forKey: .truckRoute)
+        try container.encodeIfPresent(countryCrossing, forKey: .countryCrossing)
+        try container.encodeIfPresent(forward, forKey: .forward)
+        try container.encodeIfPresent(trafficSignal, forKey: .trafficSignal)
+        try container.encodeIfPresent(hovType, forKey: .hovType)
+        try container.encodeIfPresent(levels, forKey: .levels)
         try container.encodeIfPresent(endNode, forKey: .endNode)
     }
 }

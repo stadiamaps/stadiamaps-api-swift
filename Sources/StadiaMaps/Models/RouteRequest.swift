@@ -22,6 +22,11 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         case osrm
     }
 
+    public enum ShapeFormat: String, Codable, CaseIterable {
+        case polyline6
+        case polyline5
+    }
+
     public static let locationsRule = ArrayRule(minItems: 2, maxItems: nil, uniqueItems: false)
     public var units: DistanceUnit?
     public var language: RoutingLanguages?
@@ -33,6 +38,12 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
     public var bannerInstructions: Bool?
     /** Optionally includes voice instructions with timing information for turn-by-turn navigation. This is only available in the OSRM format. */
     public var voiceInstructions: Bool?
+    /** Includes turn-lane guidance on maneuvers in the default JSON format, where available. The OSRM format always includes lane data. */
+    public var turnLanes: Bool? = false
+    /** Includes administrative regions and boundary crossings in leg summaries in the default JSON format. The OSRM format always includes an `admins` array on each leg and includes `admin_index` on intersections by default. It omits the `admin_crossings` array. */
+    public var adminCrossings: Bool? = false
+    /** Precision of the output geometry in OSRM format. Encoded trace inputs always use polyline6. */
+    public var shapeFormat: ShapeFormat? = .polyline6
     public var filters: AnnotationFilters?
     /** An identifier to disambiguate requests (echoed by the server). */
     public var id: String?
@@ -44,20 +55,25 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
     public var excludeLocations: [RoutingWaypoint]?
     /** One or multiple exterior rings of polygons in the form of nested JSON arrays. Roads intersecting these rings will be avoided during path finding. Open rings will be closed automatically. If you only need to avoid a few specific roads, it's much more efficient to use `exclude_locations`. */
     public var excludePolygons: [[[Double]]]?
+    /** Adjusts the cost of traversing roads matched to each input line. Factors above 1 discourage traversal. Factors below 1 favor traversal where the backend permits them. An omitted factor defaults to 1. Current road closures can affect how Valhalla matches line endpoints, regardless of the request's traffic profile. */
+    public var linearCostFactors: [LinearCostFactorsInner]?
     /** How many alternate routes are desired. Note that fewer or no alternates may be returned. Alternates are not yet supported on routes with more than 2 locations or on time-dependent routes. */
     public var alternates: Int?
-    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter. Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API. NOTE: This has no effect on the OSRM response format. */
+    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter.  Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API.  NOTE: This has no effect on the OSRM response format. */
     public var elevationInterval: Float? = 0.0
     /** Determines whether the output should include roundabout exit instructions. */
     public var roundaboutExits: Bool? = true
 
-    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, filters: AnnotationFilters? = nil, id: String? = nil, locations: [RoutingWaypoint], costing: CostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, excludeLocations: [RoutingWaypoint]? = nil, excludePolygons: [[[Double]]]? = nil, alternates: Int? = nil, elevationInterval: Float? = 0.0, roundaboutExits: Bool? = true) {
+    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, turnLanes: Bool? = false, adminCrossings: Bool? = false, shapeFormat: ShapeFormat? = .polyline6, filters: AnnotationFilters? = nil, id: String? = nil, locations: [RoutingWaypoint], costing: CostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, excludeLocations: [RoutingWaypoint]? = nil, excludePolygons: [[[Double]]]? = nil, linearCostFactors: [LinearCostFactorsInner]? = nil, alternates: Int? = nil, elevationInterval: Float? = 0.0, roundaboutExits: Bool? = true) {
         self.units = units
         self.language = language
         self.directionsType = directionsType
         self.format = format
         self.bannerInstructions = bannerInstructions
         self.voiceInstructions = voiceInstructions
+        self.turnLanes = turnLanes
+        self.adminCrossings = adminCrossings
+        self.shapeFormat = shapeFormat
         self.filters = filters
         self.id = id
         self.locations = locations
@@ -66,6 +82,7 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         self.dateTime = dateTime
         self.excludeLocations = excludeLocations
         self.excludePolygons = excludePolygons
+        self.linearCostFactors = linearCostFactors
         self.alternates = alternates
         self.elevationInterval = elevationInterval
         self.roundaboutExits = roundaboutExits
@@ -78,6 +95,9 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         case format
         case bannerInstructions = "banner_instructions"
         case voiceInstructions = "voice_instructions"
+        case turnLanes = "turn_lanes"
+        case adminCrossings = "admin_crossings"
+        case shapeFormat = "shape_format"
         case filters
         case id
         case locations
@@ -86,6 +106,7 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         case dateTime = "date_time"
         case excludeLocations = "exclude_locations"
         case excludePolygons = "exclude_polygons"
+        case linearCostFactors = "linear_cost_factors"
         case alternates
         case elevationInterval = "elevation_interval"
         case roundaboutExits = "roundabout_exits"
@@ -101,6 +122,9 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(format, forKey: .format)
         try container.encodeIfPresent(bannerInstructions, forKey: .bannerInstructions)
         try container.encodeIfPresent(voiceInstructions, forKey: .voiceInstructions)
+        try container.encodeIfPresent(turnLanes, forKey: .turnLanes)
+        try container.encodeIfPresent(adminCrossings, forKey: .adminCrossings)
+        try container.encodeIfPresent(shapeFormat, forKey: .shapeFormat)
         try container.encodeIfPresent(filters, forKey: .filters)
         try container.encodeIfPresent(id, forKey: .id)
         try container.encode(locations, forKey: .locations)
@@ -109,6 +133,7 @@ public struct RouteRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(dateTime, forKey: .dateTime)
         try container.encodeIfPresent(excludeLocations, forKey: .excludeLocations)
         try container.encodeIfPresent(excludePolygons, forKey: .excludePolygons)
+        try container.encodeIfPresent(linearCostFactors, forKey: .linearCostFactors)
         try container.encodeIfPresent(alternates, forKey: .alternates)
         try container.encodeIfPresent(elevationInterval, forKey: .elevationInterval)
         try container.encodeIfPresent(roundaboutExits, forKey: .roundaboutExits)

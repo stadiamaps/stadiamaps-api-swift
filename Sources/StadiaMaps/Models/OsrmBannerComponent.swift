@@ -22,15 +22,27 @@ public struct OsrmBannerComponent: Codable, JSONEncodable, Hashable {
 
     public var text: String?
     public var type: ModelType?
+    /** For a `lane` component, the directions indicated for the lane, such as `[\"straight\", \"left\"]`. */
+    public var directions: [String]?
+    /** For a `lane` component, true if this lane is recommended for the upcoming maneuver. */
+    public var active: Bool?
+    /** For a `lane` component, the single direction to follow from this lane for the upcoming maneuver. Present for recommended lanes and usable alternatives. */
+    public var activeDirection: String?
 
-    public init(text: String? = nil, type: ModelType? = nil) {
+    public init(text: String? = nil, type: ModelType? = nil, directions: [String]? = nil, active: Bool? = nil, activeDirection: String? = nil) {
         self.text = text
         self.type = type
+        self.directions = directions
+        self.active = active
+        self.activeDirection = activeDirection
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case text
         case type
+        case directions
+        case active
+        case activeDirection = "active_direction"
     }
 
     // Encodable protocol methods
@@ -39,5 +51,8 @@ public struct OsrmBannerComponent: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(text, forKey: .text)
         try container.encodeIfPresent(type, forKey: .type)
+        try container.encodeIfPresent(directions, forKey: .directions)
+        try container.encodeIfPresent(active, forKey: .active)
+        try container.encodeIfPresent(activeDirection, forKey: .activeDirection)
     }
 }

@@ -18,9 +18,16 @@ public struct RoutingResponseWaypoint: Codable, JSONEncodable, Hashable {
         case breakThrough = "break_through"
     }
 
+    public enum SideOfStreet: String, Codable, CaseIterable {
+        case _left = "left"
+        case _right = "right"
+    }
+
     public static let latRule = NumericRule<Double>(minimum: -90, exclusiveMinimum: false, maximum: 90, exclusiveMaximum: false, multipleOf: nil)
     public static let lonRule = NumericRule<Double>(minimum: -180, exclusiveMinimum: false, maximum: 180, exclusiveMaximum: false, multipleOf: nil)
     public static let originalIndexRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    public static let headingRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 360, exclusiveMaximum: false, multipleOf: nil)
+    public static let waitingRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     /** The latitude of a point in the shape. */
     public var lat: Double
     /** The longitude of a point in the shape. */
@@ -29,12 +36,32 @@ public struct RoutingResponseWaypoint: Codable, JSONEncodable, Hashable {
     public var type: ModelType?
     /** The original index of the location (locations may be reordered for optimized routes) */
     public var originalIndex: Int?
+    public var name: String?
+    public var street: String?
+    public var heading: Int?
+    /** Local time at the waypoint in YYYY-MM-DDTHH:MM format. */
+    public var dateTime: String?
+    /** UTC offset at the waypoint. */
+    public var timeZoneOffset: String?
+    /** IANA time zone at the waypoint. */
+    public var timeZoneName: String?
+    /** Waiting time at the waypoint in seconds. */
+    public var waiting: Int?
+    public var sideOfStreet: SideOfStreet?
 
-    public init(lat: Double, lon: Double, type: ModelType? = nil, originalIndex: Int? = nil) {
+    public init(lat: Double, lon: Double, type: ModelType? = nil, originalIndex: Int? = nil, name: String? = nil, street: String? = nil, heading: Int? = nil, dateTime: String? = nil, timeZoneOffset: String? = nil, timeZoneName: String? = nil, waiting: Int? = nil, sideOfStreet: SideOfStreet? = nil) {
         self.lat = lat
         self.lon = lon
         self.type = type
         self.originalIndex = originalIndex
+        self.name = name
+        self.street = street
+        self.heading = heading
+        self.dateTime = dateTime
+        self.timeZoneOffset = timeZoneOffset
+        self.timeZoneName = timeZoneName
+        self.waiting = waiting
+        self.sideOfStreet = sideOfStreet
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -42,6 +69,14 @@ public struct RoutingResponseWaypoint: Codable, JSONEncodable, Hashable {
         case lon
         case type
         case originalIndex = "original_index"
+        case name
+        case street
+        case heading
+        case dateTime = "date_time"
+        case timeZoneOffset = "time_zone_offset"
+        case timeZoneName = "time_zone_name"
+        case waiting
+        case sideOfStreet = "side_of_street"
     }
 
     // Encodable protocol methods
@@ -52,5 +87,13 @@ public struct RoutingResponseWaypoint: Codable, JSONEncodable, Hashable {
         try container.encode(lon, forKey: .lon)
         try container.encodeIfPresent(type, forKey: .type)
         try container.encodeIfPresent(originalIndex, forKey: .originalIndex)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(street, forKey: .street)
+        try container.encodeIfPresent(heading, forKey: .heading)
+        try container.encodeIfPresent(dateTime, forKey: .dateTime)
+        try container.encodeIfPresent(timeZoneOffset, forKey: .timeZoneOffset)
+        try container.encodeIfPresent(timeZoneName, forKey: .timeZoneName)
+        try container.encodeIfPresent(waiting, forKey: .waiting)
+        try container.encodeIfPresent(sideOfStreet, forKey: .sideOfStreet)
     }
 }

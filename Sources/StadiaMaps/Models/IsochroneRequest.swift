@@ -25,12 +25,14 @@ public struct IsochroneRequest: Codable, JSONEncodable, Hashable {
     public var polygons: Bool? = false
     /** A value in the range [0, 1] which will be used to smooth out or remove smaller contours. A value of 1 will only return the largest contour for a given time value. A value of 0.5 drops any contours that are less than half the area of the largest contour in the set of contours for that same time value. */
     public var denoise: Double? = 1
-    /** The value in meters to be used as a tolerance for Douglas-Peucker generalization. */
-    public var generalize: Double? = 200.0
+    /** The value in meters to be used as a tolerance for Douglas-Peucker generalization. When omitted, Valhalla chooses a tolerance based on the isochrone grid. */
+    public var generalize: Double?
     /** If true, then the output GeoJSON will include the input locations as two MultiPoint features: one for the exact input coordinates, and a second for the route network node location that the point was snapped to. */
     public var showLocations: Bool? = false
+    /** Expands toward the provided locations to show where a trip could start. An arrive-at time also selects reverse expansion. */
+    public var reverse: Bool? = false
 
-    public init(id: String? = nil, locations: [Coordinate], costing: IsochroneCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, contours: [Contour], polygons: Bool? = false, denoise: Double? = 1, generalize: Double? = 200.0, showLocations: Bool? = false) {
+    public init(id: String? = nil, locations: [Coordinate], costing: IsochroneCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, contours: [Contour], polygons: Bool? = false, denoise: Double? = 1, generalize: Double? = nil, showLocations: Bool? = false, reverse: Bool? = false) {
         self.id = id
         self.locations = locations
         self.costing = costing
@@ -41,6 +43,7 @@ public struct IsochroneRequest: Codable, JSONEncodable, Hashable {
         self.denoise = denoise
         self.generalize = generalize
         self.showLocations = showLocations
+        self.reverse = reverse
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -54,6 +57,7 @@ public struct IsochroneRequest: Codable, JSONEncodable, Hashable {
         case denoise
         case generalize
         case showLocations = "show_locations"
+        case reverse
     }
 
     // Encodable protocol methods
@@ -70,6 +74,7 @@ public struct IsochroneRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(denoise, forKey: .denoise)
         try container.encodeIfPresent(generalize, forKey: .generalize)
         try container.encodeIfPresent(showLocations, forKey: .showLocations)
+        try container.encodeIfPresent(reverse, forKey: .reverse)
     }
 }
 

@@ -11,10 +11,10 @@ import Foundation
 #endif
 
 public struct Warning: Codable, JSONEncodable, Hashable {
-    public var text: String?
-    public var code: Int?
+    public var text: String
+    public var code: Int
 
-    public init(text: String? = nil, code: Int? = nil) {
+    public init(text: String, code: Int) {
         self.text = text
         self.code = code
     }
@@ -28,7 +28,7 @@ public struct Warning: Codable, JSONEncodable, Hashable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(text, forKey: .text)
-        try container.encodeIfPresent(code, forKey: .code)
+        try container.encode(text, forKey: .text)
+        try container.encode(code, forKey: .code)
     }
 }

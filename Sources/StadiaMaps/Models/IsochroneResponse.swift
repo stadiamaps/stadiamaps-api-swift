@@ -18,17 +18,20 @@ public struct IsochroneResponse: Codable, JSONEncodable, Hashable {
     public var id: String?
     public var features: [IsochroneFeature]
     public var type: ModelType
+    public var warnings: [Warning]?
 
-    public init(id: String? = nil, features: [IsochroneFeature], type: ModelType) {
+    public init(id: String? = nil, features: [IsochroneFeature], type: ModelType, warnings: [Warning]? = nil) {
         self.id = id
         self.features = features
         self.type = type
+        self.warnings = warnings
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case id
         case features
         case type
+        case warnings
     }
 
     // Encodable protocol methods
@@ -38,6 +41,7 @@ public struct IsochroneResponse: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(id, forKey: .id)
         try container.encode(features, forKey: .features)
         try container.encode(type, forKey: .type)
+        try container.encodeIfPresent(warnings, forKey: .warnings)
     }
 }
 

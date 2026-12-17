@@ -17,6 +17,14 @@ public struct RoutingWaypointAllOfSearchFilter: Codable, JSONEncodable, Hashable
     public var excludeBridge: Bool? = false
     /** Excludes roads marked as ramps */
     public var excludeRamp: Bool? = false
+    /** Excludes toll roads when correlating the waypoint. */
+    public var excludeToll: Bool? = false
+    /** Excludes ferry edges when correlating the waypoint. */
+    public var excludeFerry: Bool? = false
+    /** Excludes steps during correlation. Defaults to true for bicycle costing and false otherwise. */
+    public var excludeSteps: Bool?
+    /** Excludes edges whose access restrictions are exceeded by the requested vehicle. */
+    public var excludeRestricted: Bool? = false
     /** Excludes roads marked as closed */
     public var excludeClosures: Bool? = true
     /** The lowest road class allowed */
@@ -24,10 +32,14 @@ public struct RoutingWaypointAllOfSearchFilter: Codable, JSONEncodable, Hashable
     /** The highest road class allowed */
     public var maxRoadClass: RoadClass?
 
-    public init(excludeTunnel: Bool? = false, excludeBridge: Bool? = false, excludeRamp: Bool? = false, excludeClosures: Bool? = true, minRoadClass: RoadClass? = nil, maxRoadClass: RoadClass? = nil) {
+    public init(excludeTunnel: Bool? = false, excludeBridge: Bool? = false, excludeRamp: Bool? = false, excludeToll: Bool? = false, excludeFerry: Bool? = false, excludeSteps: Bool? = nil, excludeRestricted: Bool? = false, excludeClosures: Bool? = true, minRoadClass: RoadClass? = nil, maxRoadClass: RoadClass? = nil) {
         self.excludeTunnel = excludeTunnel
         self.excludeBridge = excludeBridge
         self.excludeRamp = excludeRamp
+        self.excludeToll = excludeToll
+        self.excludeFerry = excludeFerry
+        self.excludeSteps = excludeSteps
+        self.excludeRestricted = excludeRestricted
         self.excludeClosures = excludeClosures
         self.minRoadClass = minRoadClass
         self.maxRoadClass = maxRoadClass
@@ -37,6 +49,10 @@ public struct RoutingWaypointAllOfSearchFilter: Codable, JSONEncodable, Hashable
         case excludeTunnel = "exclude_tunnel"
         case excludeBridge = "exclude_bridge"
         case excludeRamp = "exclude_ramp"
+        case excludeToll = "exclude_toll"
+        case excludeFerry = "exclude_ferry"
+        case excludeSteps = "exclude_steps"
+        case excludeRestricted = "exclude_restricted"
         case excludeClosures = "exclude_closures"
         case minRoadClass = "min_road_class"
         case maxRoadClass = "max_road_class"
@@ -49,6 +65,10 @@ public struct RoutingWaypointAllOfSearchFilter: Codable, JSONEncodable, Hashable
         try container.encodeIfPresent(excludeTunnel, forKey: .excludeTunnel)
         try container.encodeIfPresent(excludeBridge, forKey: .excludeBridge)
         try container.encodeIfPresent(excludeRamp, forKey: .excludeRamp)
+        try container.encodeIfPresent(excludeToll, forKey: .excludeToll)
+        try container.encodeIfPresent(excludeFerry, forKey: .excludeFerry)
+        try container.encodeIfPresent(excludeSteps, forKey: .excludeSteps)
+        try container.encodeIfPresent(excludeRestricted, forKey: .excludeRestricted)
         try container.encodeIfPresent(excludeClosures, forKey: .excludeClosures)
         try container.encodeIfPresent(minRoadClass, forKey: .minRoadClass)
         try container.encodeIfPresent(maxRoadClass, forKey: .maxRoadClass)

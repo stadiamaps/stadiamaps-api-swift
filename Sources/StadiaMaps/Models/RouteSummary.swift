@@ -11,6 +11,7 @@ import Foundation
 #endif
 
 public struct RouteSummary: Codable, JSONEncodable, Hashable {
+    public static let levelChangesRule = ArrayRule(minItems: 1, maxItems: nil, uniqueItems: false)
     /** The estimated travel time, in seconds */
     public var time: Double
     /** The estimated travel distance, in `units` (km or mi) */
@@ -23,14 +24,38 @@ public struct RouteSummary: Codable, JSONEncodable, Hashable {
     public var minLon: Double
     /** The maximum longitude of the bounding box containing the route. */
     public var maxLon: Double
+    /** The routing cost computed for the route or leg. */
+    public var cost: Double
+    /** Whether the route or leg includes a time restriction. */
+    public var hasTimeRestrictions: Bool
+    /** Whether the route or leg includes a toll road. */
+    public var hasToll: Bool
+    /** Whether the route or leg includes a highway. */
+    public var hasHighway: Bool
+    /** Whether the route or leg includes a ferry. */
+    public var hasFerry: Bool
+    /** Administrative regions visited along the leg, when `admin_crossings` is requested. */
+    public var admins: [AdminRegion]?
+    /** Administrative boundaries crossed along the leg, included when requested and the leg has multiple regions. */
+    public var adminCrossings: [RouteSummaryAdminCrossingsInner]?
+    /** Pairs of a shape index and a floor level, included when the leg has level-change data. */
+    public var levelChanges: [[AnyCodable]]?
 
-    public init(time: Double, length: Double, minLat: Double, maxLat: Double, minLon: Double, maxLon: Double) {
+    public init(time: Double, length: Double, minLat: Double, maxLat: Double, minLon: Double, maxLon: Double, cost: Double, hasTimeRestrictions: Bool, hasToll: Bool, hasHighway: Bool, hasFerry: Bool, admins: [AdminRegion]? = nil, adminCrossings: [RouteSummaryAdminCrossingsInner]? = nil, levelChanges: [[AnyCodable]]? = nil) {
         self.time = time
         self.length = length
         self.minLat = minLat
         self.maxLat = maxLat
         self.minLon = minLon
         self.maxLon = maxLon
+        self.cost = cost
+        self.hasTimeRestrictions = hasTimeRestrictions
+        self.hasToll = hasToll
+        self.hasHighway = hasHighway
+        self.hasFerry = hasFerry
+        self.admins = admins
+        self.adminCrossings = adminCrossings
+        self.levelChanges = levelChanges
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -40,6 +65,14 @@ public struct RouteSummary: Codable, JSONEncodable, Hashable {
         case maxLat = "max_lat"
         case minLon = "min_lon"
         case maxLon = "max_lon"
+        case cost
+        case hasTimeRestrictions = "has_time_restrictions"
+        case hasToll = "has_toll"
+        case hasHighway = "has_highway"
+        case hasFerry = "has_ferry"
+        case admins
+        case adminCrossings = "admin_crossings"
+        case levelChanges = "level_changes"
     }
 
     // Encodable protocol methods
@@ -52,5 +85,13 @@ public struct RouteSummary: Codable, JSONEncodable, Hashable {
         try container.encode(maxLat, forKey: .maxLat)
         try container.encode(minLon, forKey: .minLon)
         try container.encode(maxLon, forKey: .maxLon)
+        try container.encode(cost, forKey: .cost)
+        try container.encode(hasTimeRestrictions, forKey: .hasTimeRestrictions)
+        try container.encode(hasToll, forKey: .hasToll)
+        try container.encode(hasHighway, forKey: .hasHighway)
+        try container.encode(hasFerry, forKey: .hasFerry)
+        try container.encodeIfPresent(admins, forKey: .admins)
+        try container.encodeIfPresent(adminCrossings, forKey: .adminCrossings)
+        try container.encodeIfPresent(levelChanges, forKey: .levelChanges)
     }
 }

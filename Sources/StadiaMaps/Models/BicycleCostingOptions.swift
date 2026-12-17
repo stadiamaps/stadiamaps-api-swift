@@ -10,6 +10,7 @@ import Foundation
     import AnyCodable
 #endif
 
+/** Costing options for bicycle routing. */
 public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
     public enum BicycleType: String, Codable, CaseIterable {
         case road = "Road"
@@ -24,6 +25,7 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
     public static let useRoadsRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
     public static let useHillsRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
     public static let avoidBadSurfacesRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let stepsFactorRule = NumericRule<Double>(minimum: 0.1, exclusiveMinimum: false, maximum: 100_000, exclusiveMaximum: false, multipleOf: nil)
     /** A penalty (in seconds) applied when transitioning between roads (determined by name). */
     public var maneuverPenalty: Int? = 5
     /** The estimated cost (in seconds) when a gate is encountered. */
@@ -38,6 +40,8 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
     public var servicePenalty: Int?
     /** A factor that multiplies the cost when service roads are encountered. The default is 1.2 for cars and busses, and 1 for trucks, motor scooters, and motorcycles. */
     public var serviceFactor: Double? = 1
+    /** A penalty in seconds for entering a road marked for destination access only. */
+    public var destinationOnlyPenalty: Double?
     /** A measure of willingness to take living streets. Values near 0 attempt to avoid them, and values near 1 will favour them. Note that as some routes may be impossible without living streets, 0 does not guarantee avoidance of them. The default value is 0 for trucks; 0.1 for other motor vehicles; 0.5 for bicycles; and 0.6 for pedestrians. */
     public var useLivingStreets: Double?
     /** A measure of willingness to take ferries. Values near 0 attempt to avoid ferries, and values near 1 will favour them. Note that as some routes may be impossible without ferries, 0 does not guarantee avoidance of them. */
@@ -48,21 +52,23 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
     public var ignoreNonVehicularRestrictions: Bool?
     /** If set to true, ignores directional restrictions on roads. Useful for matching GPS traces to the road network regardless of restrictions. */
     public var ignoreOneways: Bool?
+    /** Allows routing across roads that are marked as under construction. */
+    public var ignoreConstruction: Bool? = false
     /** A penalty (in seconds) for accessing private roads. */
     public var privateAccessPenalty: Double? = 450
     /** A penalty (in seconds) for using alleys. */
     public var alleyPenalty: Double?
-    /** The estimated cost (in seconds) when a rail ferry is encountered. Only applies to costing models that support rail ferries (auto, truck, motorcycle). */
+    /** The estimated cost (in seconds) when a rail ferry is encountered. Applies to auto, bus, taxi, and truck costing. */
     public var railFerryCost: Int? = 300
-    /** A measure of willingness to take rail ferries. Values near 0 attempt to avoid rail ferries, and values near 1 will favor them. Note that as some routes may be impossible without rail ferries, 0 does not guarantee avoidance of them. Only applies to auto, truck, and motorcycle costing. */
+    /** A measure of willingness to take rail ferries. Values near 0 attempt to avoid rail ferries, and values near 1 will favor them. Note that as some routes may be impossible without rail ferries, 0 does not guarantee avoidance of them. Applies to auto, bus, taxi, and truck costing. */
     public var useRailFerry: Double? = 0.4
     /** If set to true, ignores access restrictions for the route. */
     public var ignoreAccess: Bool? = false
     /** The estimated cost (in seconds) when a ferry is encountered. */
     public var ferryCost: Int? = 300
-    /** The type of bicycle: * Road: has narrow tires and is generally lightweight and designed for speed on paved surfaces * Hybrid or City: designed for city riding or casual riding on roads and paths with good surfaces * Cross: similar to a road bike, but has wider tires so it can handle rougher surfaces * Mountain: able to handle most surfaces, but generally heavier and slower on paved surfaces */
+    /** The type of bicycle:  * Road: has narrow tires and is generally lightweight and designed for speed on paved surfaces * Hybrid or City: designed for city riding or casual riding on roads and paths with good surfaces * Cross: similar to a road bike, but has wider tires so it can handle rougher surfaces * Mountain: able to handle most surfaces, but generally heavier and slower on paved surfaces */
     public var bicycleType: BicycleType? = .hybrid
-    /** The average comfortable travel speed (in kph) along smooth, flat roads. The costing will vary the speed based on the surface, bicycle type, elevation change, etc. This value should be the average sustainable cruising speed the cyclist can maintain over the entire route. The default speeds are as follows based on bicycle type:   * Road - 25kph   * Cross - 20kph   * Hybrid - 18kph   * Mountain - 16kph */
+    /** The average comfortable travel speed (in kph) along smooth, flat roads. The costing will vary the speed based on the surface, bicycle type, elevation change, etc. This value should be the average sustainable cruising speed the cyclist can maintain over the entire route.  The default speeds are as follows based on bicycle type:   * Road - 25kph   * Cross - 20kph   * Hybrid - 18kph   * Mountain - 16kph */
     public var cyclingSpeed: Int?
     /** A measure of willingness to use roads alongside other vehicles. Values near 0 attempt to avoid roads and stay on cycleways, and values near 1 indicate the cyclist is more comfortable on roads. */
     public var useRoads: Double? = 0.5
@@ -74,8 +80,10 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
     public var bssReturnCost: Int? = 120
     /** A penalty (in seconds) to return a bicycle in `bikeshare` mode. */
     public var bssReturnPenalty: Int? = 0
+    /** Multiplies the cost of carrying the bicycle on steps at 1 km/h. */
+    public var stepsFactor: Double? = 8
 
-    public init(maneuverPenalty: Int? = 5, gateCost: Int? = 15, gatePenalty: Int? = 300, countryCrossingCost: Int? = 600, countryCrossingPenalty: Int? = 0, servicePenalty: Int? = nil, serviceFactor: Double? = 1, useLivingStreets: Double? = nil, useFerry: Double? = 0.5, ignoreRestrictions: Bool? = nil, ignoreNonVehicularRestrictions: Bool? = nil, ignoreOneways: Bool? = nil, privateAccessPenalty: Double? = 450, alleyPenalty: Double? = nil, railFerryCost: Int? = 300, useRailFerry: Double? = 0.4, ignoreAccess: Bool? = false, ferryCost: Int? = 300, bicycleType: BicycleType? = .hybrid, cyclingSpeed: Int? = nil, useRoads: Double? = 0.5, useHills: Double? = 0.5, avoidBadSurfaces: Double? = 0.25, bssReturnCost: Int? = 120, bssReturnPenalty: Int? = 0) {
+    public init(maneuverPenalty: Int? = 5, gateCost: Int? = 15, gatePenalty: Int? = 300, countryCrossingCost: Int? = 600, countryCrossingPenalty: Int? = 0, servicePenalty: Int? = nil, serviceFactor: Double? = 1, destinationOnlyPenalty: Double? = nil, useLivingStreets: Double? = nil, useFerry: Double? = 0.5, ignoreRestrictions: Bool? = nil, ignoreNonVehicularRestrictions: Bool? = nil, ignoreOneways: Bool? = nil, ignoreConstruction: Bool? = false, privateAccessPenalty: Double? = 450, alleyPenalty: Double? = nil, railFerryCost: Int? = 300, useRailFerry: Double? = 0.4, ignoreAccess: Bool? = false, ferryCost: Int? = 300, bicycleType: BicycleType? = .hybrid, cyclingSpeed: Int? = nil, useRoads: Double? = 0.5, useHills: Double? = 0.5, avoidBadSurfaces: Double? = 0.25, bssReturnCost: Int? = 120, bssReturnPenalty: Int? = 0, stepsFactor: Double? = 8) {
         self.maneuverPenalty = maneuverPenalty
         self.gateCost = gateCost
         self.gatePenalty = gatePenalty
@@ -83,11 +91,13 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         self.countryCrossingPenalty = countryCrossingPenalty
         self.servicePenalty = servicePenalty
         self.serviceFactor = serviceFactor
+        self.destinationOnlyPenalty = destinationOnlyPenalty
         self.useLivingStreets = useLivingStreets
         self.useFerry = useFerry
         self.ignoreRestrictions = ignoreRestrictions
         self.ignoreNonVehicularRestrictions = ignoreNonVehicularRestrictions
         self.ignoreOneways = ignoreOneways
+        self.ignoreConstruction = ignoreConstruction
         self.privateAccessPenalty = privateAccessPenalty
         self.alleyPenalty = alleyPenalty
         self.railFerryCost = railFerryCost
@@ -101,6 +111,7 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         self.avoidBadSurfaces = avoidBadSurfaces
         self.bssReturnCost = bssReturnCost
         self.bssReturnPenalty = bssReturnPenalty
+        self.stepsFactor = stepsFactor
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -111,11 +122,13 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         case countryCrossingPenalty = "country_crossing_penalty"
         case servicePenalty = "service_penalty"
         case serviceFactor = "service_factor"
+        case destinationOnlyPenalty = "destination_only_penalty"
         case useLivingStreets = "use_living_streets"
         case useFerry = "use_ferry"
         case ignoreRestrictions = "ignore_restrictions"
         case ignoreNonVehicularRestrictions = "ignore_non_vehicular_restrictions"
         case ignoreOneways = "ignore_oneways"
+        case ignoreConstruction = "ignore_construction"
         case privateAccessPenalty = "private_access_penalty"
         case alleyPenalty = "alley_penalty"
         case railFerryCost = "rail_ferry_cost"
@@ -129,6 +142,7 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         case avoidBadSurfaces = "avoid_bad_surfaces"
         case bssReturnCost = "bss_return_cost"
         case bssReturnPenalty = "bss_return_penalty"
+        case stepsFactor = "steps_factor"
     }
 
     // Encodable protocol methods
@@ -142,11 +156,13 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(countryCrossingPenalty, forKey: .countryCrossingPenalty)
         try container.encodeIfPresent(servicePenalty, forKey: .servicePenalty)
         try container.encodeIfPresent(serviceFactor, forKey: .serviceFactor)
+        try container.encodeIfPresent(destinationOnlyPenalty, forKey: .destinationOnlyPenalty)
         try container.encodeIfPresent(useLivingStreets, forKey: .useLivingStreets)
         try container.encodeIfPresent(useFerry, forKey: .useFerry)
         try container.encodeIfPresent(ignoreRestrictions, forKey: .ignoreRestrictions)
         try container.encodeIfPresent(ignoreNonVehicularRestrictions, forKey: .ignoreNonVehicularRestrictions)
         try container.encodeIfPresent(ignoreOneways, forKey: .ignoreOneways)
+        try container.encodeIfPresent(ignoreConstruction, forKey: .ignoreConstruction)
         try container.encodeIfPresent(privateAccessPenalty, forKey: .privateAccessPenalty)
         try container.encodeIfPresent(alleyPenalty, forKey: .alleyPenalty)
         try container.encodeIfPresent(railFerryCost, forKey: .railFerryCost)
@@ -160,5 +176,6 @@ public struct BicycleCostingOptions: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(avoidBadSurfaces, forKey: .avoidBadSurfaces)
         try container.encodeIfPresent(bssReturnCost, forKey: .bssReturnCost)
         try container.encodeIfPresent(bssReturnPenalty, forKey: .bssReturnPenalty)
+        try container.encodeIfPresent(stepsFactor, forKey: .stepsFactor)
     }
 }

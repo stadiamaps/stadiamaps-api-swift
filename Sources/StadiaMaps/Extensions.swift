@@ -13,69 +13,47 @@ import Foundation
 #endif
 
 extension Bool: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Float: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Int: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Int32: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Int64: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Double: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension Decimal: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension String: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension URL: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension UUID: JSONEncodable {
-    func encodeToJSON() -> Any {
-        self
-    }
+    func encodeToJSON() -> Any { self }
 }
 
 extension RawRepresentable where RawValue: JSONEncodable {
-    func encodeToJSON() -> Any {
-        rawValue
-    }
+    func encodeToJSON() -> Any { rawValue }
 }
 
 private func encodeIfPossible<T>(_ object: T) -> Any {

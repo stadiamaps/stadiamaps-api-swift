@@ -23,19 +23,27 @@ public struct OsrmLane: Codable, JSONEncodable, Hashable {
         case sharpLeft = "sharp left"
     }
 
-    /** A list of indication (e.g. marking on the road) specifying the turn lane. A road can have multiple indications (e.g. an arrow pointing straight and left). */
+    /** Directions indicated for this lane, as strings. A single lane can have multiple indications, such as `[\"straight\", \"left\"]`. */
     public var indications: [Indications]
-    /** True if the lane is a valid choice for the current maneuver. */
+    /** True if this lane is recommended for the current maneuver. */
+    public var active: Bool
+    /** True if this lane can be used for the current maneuver. Every active lane is valid, and other valid lanes are usable alternatives. */
     public var valid: Bool
+    /** The single direction to follow from this lane for the current maneuver, such as `left`. Present for valid lanes, including active ones. */
+    public var validIndication: String?
 
-    public init(indications: [Indications], valid: Bool) {
+    public init(indications: [Indications], active: Bool, valid: Bool, validIndication: String? = nil) {
         self.indications = indications
+        self.active = active
         self.valid = valid
+        self.validIndication = validIndication
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case indications
+        case active
         case valid
+        case validIndication = "valid_indication"
     }
 
     // Encodable protocol methods
@@ -43,6 +51,8 @@ public struct OsrmLane: Codable, JSONEncodable, Hashable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(indications, forKey: .indications)
+        try container.encode(active, forKey: .active)
         try container.encode(valid, forKey: .valid)
+        try container.encodeIfPresent(validIndication, forKey: .validIndication)
     }
 }

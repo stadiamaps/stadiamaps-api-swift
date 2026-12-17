@@ -20,13 +20,25 @@ public struct LocateEdgeInfo: Codable, JSONEncodable, Hashable {
     public var bikeNetwork: BikeNetwork?
     /** The OSM way ID associated with this edge. */
     public var wayId: Int
+    /** The base speed limit in kilometers per hour. A value of `0` means the limit is unknown, and `\"unlimited\"` means there is no posted limit. See `conditional_speed_limits` for limits that apply during specific times. */
+    public var speedLimit: SpeedLimit?
+    /** The OpenStreetMap node identifiers associated with the edge's geometry, when available. */
+    public var osmNodeIds: [Int64]?
+    /** Individual floor levels or inclusive ranges of levels associated with the edge. */
+    public var levels: [LocateEdgeInfoLevelsInner]?
+    /** Speed limits that apply during specific times. Each key is a schedule in the road's local time. A schedule can include a date range, days of the week, and a 24-hour time range. When no schedule matches, use the base `speed_limit`. This field is omitted when no conditional limits are available.  For example, `\"Jun-Aug Su,Sa 08:00-20:00\": 70` means 70 km/h on weekends from 08:00 to 20:00 during June through August. A time range such as `19:00-06:00` runs overnight.  These schedules come from OpenStreetMap's [`maxspeed:conditional` tag](https://wiki.openstreetmap.org/wiki/Key:maxspeed:conditional) and use a subset of the [`opening_hours` syntax](https://wiki.openstreetmap.org/wiki/Key:opening_hours/specification). */
+    public var conditionalSpeedLimits: [String: Int]?
 
-    public init(meanElevation: Float? = nil, shape: String, names: [String]? = nil, bikeNetwork: BikeNetwork? = nil, wayId: Int) {
+    public init(meanElevation: Float? = nil, shape: String, names: [String]? = nil, bikeNetwork: BikeNetwork? = nil, wayId: Int, speedLimit: SpeedLimit? = nil, osmNodeIds: [Int64]? = nil, levels: [LocateEdgeInfoLevelsInner]? = nil, conditionalSpeedLimits: [String: Int]? = nil) {
         self.meanElevation = meanElevation
         self.shape = shape
         self.names = names
         self.bikeNetwork = bikeNetwork
         self.wayId = wayId
+        self.speedLimit = speedLimit
+        self.osmNodeIds = osmNodeIds
+        self.levels = levels
+        self.conditionalSpeedLimits = conditionalSpeedLimits
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -35,6 +47,10 @@ public struct LocateEdgeInfo: Codable, JSONEncodable, Hashable {
         case names
         case bikeNetwork = "bike_network"
         case wayId = "way_id"
+        case speedLimit = "speed_limit"
+        case osmNodeIds = "osm_node_ids"
+        case levels
+        case conditionalSpeedLimits = "conditional_speed_limits"
     }
 
     // Encodable protocol methods
@@ -46,5 +62,9 @@ public struct LocateEdgeInfo: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(names, forKey: .names)
         try container.encodeIfPresent(bikeNetwork, forKey: .bikeNetwork)
         try container.encode(wayId, forKey: .wayId)
+        try container.encodeIfPresent(speedLimit, forKey: .speedLimit)
+        try container.encodeIfPresent(osmNodeIds, forKey: .osmNodeIds)
+        try container.encodeIfPresent(levels, forKey: .levels)
+        try container.encodeIfPresent(conditionalSpeedLimits, forKey: .conditionalSpeedLimits)
     }
 }

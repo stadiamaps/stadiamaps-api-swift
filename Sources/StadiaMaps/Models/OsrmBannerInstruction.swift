@@ -15,17 +15,21 @@ public struct OsrmBannerInstruction: Codable, JSONEncodable, Hashable {
     public var distanceAlongGeometry: Double
     public var primary: OsrmBannerContent
     public var secondary: OsrmBannerContent?
+    /** Optional lane guidance for the upcoming maneuver in `components` of type `lane`. */
+    public var sub: OsrmBannerContent?
 
-    public init(distanceAlongGeometry: Double, primary: OsrmBannerContent, secondary: OsrmBannerContent? = nil) {
+    public init(distanceAlongGeometry: Double, primary: OsrmBannerContent, secondary: OsrmBannerContent? = nil, sub: OsrmBannerContent? = nil) {
         self.distanceAlongGeometry = distanceAlongGeometry
         self.primary = primary
         self.secondary = secondary
+        self.sub = sub
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case distanceAlongGeometry
         case primary
         case secondary
+        case sub
     }
 
     // Encodable protocol methods
@@ -35,5 +39,6 @@ public struct OsrmBannerInstruction: Codable, JSONEncodable, Hashable {
         try container.encode(distanceAlongGeometry, forKey: .distanceAlongGeometry)
         try container.encode(primary, forKey: .primary)
         try container.encodeIfPresent(secondary, forKey: .secondary)
+        try container.encodeIfPresent(sub, forKey: .sub)
     }
 }

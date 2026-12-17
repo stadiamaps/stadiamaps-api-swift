@@ -81,11 +81,12 @@ open class GeospatialAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "lat": (wrappedValue: lat.encodeToJSON(), isExplode: true),
             "lng": (wrappedValue: lng.encodeToJSON(), isExplode: true),
             "timestamp": (wrappedValue: timestamp?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -127,11 +128,12 @@ open class GeospatialAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "lat": (wrappedValue: lat.encodeToJSON(), isExplode: true),
             "lng": (wrappedValue: lng.encodeToJSON(), isExplode: true),
             "timestamp": (wrappedValue: timestamp?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 

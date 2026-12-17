@@ -68,7 +68,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "text": (wrappedValue: text.encodeToJSON(), isExplode: true),
             "focus.point.lat": (wrappedValue: focusPointLat?.encodeToJSON(), isExplode: true),
             "focus.point.lon": (wrappedValue: focusPointLon?.encodeToJSON(), isExplode: true),
@@ -85,7 +85,8 @@ open class GeocodingAPI {
             "sources": (wrappedValue: sources?.encodeToJSON(), isExplode: false),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -153,7 +154,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "text": (wrappedValue: text.encodeToJSON(), isExplode: true),
             "focus.point.lat": (wrappedValue: focusPointLat?.encodeToJSON(), isExplode: true),
             "focus.point.lon": (wrappedValue: focusPointLon?.encodeToJSON(), isExplode: true),
@@ -170,7 +171,8 @@ open class GeocodingAPI {
             "boundary.circle.radius": (wrappedValue: boundaryCircleRadius?.encodeToJSON(), isExplode: true),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -210,10 +212,11 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "ids": (wrappedValue: ids.encodeToJSON(), isExplode: false),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -253,10 +256,11 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "ids": (wrappedValue: ids.encodeToJSON(), isExplode: false),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -310,7 +314,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "point.lat": (wrappedValue: pointLat.encodeToJSON(), isExplode: true),
             "point.lon": (wrappedValue: pointLon.encodeToJSON(), isExplode: true),
             "boundary.circle.radius": (wrappedValue: boundaryCircleRadius?.encodeToJSON(), isExplode: true),
@@ -320,7 +324,8 @@ open class GeocodingAPI {
             "boundary.gid": (wrappedValue: boundaryGid?.encodeToJSON(), isExplode: true),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -374,7 +379,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "point.lat": (wrappedValue: pointLat.encodeToJSON(), isExplode: true),
             "point.lon": (wrappedValue: pointLon.encodeToJSON(), isExplode: true),
             "layers": (wrappedValue: layers?.encodeToJSON(), isExplode: false),
@@ -384,7 +389,8 @@ open class GeocodingAPI {
             "boundary.circle.radius": (wrappedValue: boundaryCircleRadius?.encodeToJSON(), isExplode: true),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -452,7 +458,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "text": (wrappedValue: text.encodeToJSON(), isExplode: true),
             "focus.point.lat": (wrappedValue: focusPointLat?.encodeToJSON(), isExplode: true),
             "focus.point.lon": (wrappedValue: focusPointLon?.encodeToJSON(), isExplode: true),
@@ -469,7 +475,8 @@ open class GeocodingAPI {
             "sources": (wrappedValue: sources?.encodeToJSON(), isExplode: false),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -596,7 +603,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "address": (wrappedValue: address?.encodeToJSON(), isExplode: true),
             "house_number": (wrappedValue: houseNumber?.encodeToJSON(), isExplode: true),
             "street": (wrappedValue: street?.encodeToJSON(), isExplode: true),
@@ -623,7 +630,8 @@ open class GeocodingAPI {
             "sources": (wrappedValue: sources?.encodeToJSON(), isExplode: false),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 
@@ -690,7 +698,7 @@ open class GeocodingAPI {
         let localVariableParameters: [String: Any]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+        let localVariableQueryParameters: [String: (wrappedValue: Any?, isExplode: Bool)] = [
             "text": (wrappedValue: text.encodeToJSON(), isExplode: true),
             "focus.point.lat": (wrappedValue: focusPointLat?.encodeToJSON(), isExplode: true),
             "focus.point.lon": (wrappedValue: focusPointLon?.encodeToJSON(), isExplode: true),
@@ -707,7 +715,8 @@ open class GeocodingAPI {
             "boundary.circle.radius": (wrappedValue: boundaryCircleRadius?.encodeToJSON(), isExplode: true),
             "size": (wrappedValue: size?.encodeToJSON(), isExplode: true),
             "lang": (wrappedValue: lang?.encodeToJSON(), isExplode: true),
-        ])
+        ]
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems(localVariableQueryParameters)
 
         let localVariableNillableHeaders: [String: Any?] = [:]
 

@@ -15,9 +15,16 @@ public enum NodeType: String, Codable, CaseIterable {
     case gate
     case bollard
     case tollBooth = "toll_booth"
+    case transitEgress = "transit_egress"
+    case transitStation = "transit_station"
     case multiUseTransitStop = "multi_use_transit_stop"
+    case multiUseTransitPlatform = "multi_use_transit_platform"
     case bikeShare = "bike_share"
     case parking
     case motorWayJunction = "motor_way_junction"
     case borderControl = "border_control"
+    case tollGantry = "toll_gantry"
+    case sumpBuster = "sump_buster"
+    case buildingEntrance = "building_entrance"
+    case elevator
 }

@@ -30,13 +30,15 @@ public struct OsrmRouteResponse: Codable, JSONEncodable, Hashable {
     public var code: Code
     public var message: String?
     public var dataVersion: String?
+    public var warnings: [Warning]?
     public var waypoints: [OsrmWaypoint]?
     public var routes: [OsrmRoute]?
 
-    public init(code: Code, message: String? = nil, dataVersion: String? = nil, waypoints: [OsrmWaypoint]? = nil, routes: [OsrmRoute]? = nil) {
+    public init(code: Code, message: String? = nil, dataVersion: String? = nil, warnings: [Warning]? = nil, waypoints: [OsrmWaypoint]? = nil, routes: [OsrmRoute]? = nil) {
         self.code = code
         self.message = message
         self.dataVersion = dataVersion
+        self.warnings = warnings
         self.waypoints = waypoints
         self.routes = routes
     }
@@ -45,6 +47,7 @@ public struct OsrmRouteResponse: Codable, JSONEncodable, Hashable {
         case code
         case message
         case dataVersion = "data_version"
+        case warnings
         case waypoints
         case routes
     }
@@ -56,6 +59,7 @@ public struct OsrmRouteResponse: Codable, JSONEncodable, Hashable {
         try container.encode(code, forKey: .code)
         try container.encodeIfPresent(message, forKey: .message)
         try container.encodeIfPresent(dataVersion, forKey: .dataVersion)
+        try container.encodeIfPresent(warnings, forKey: .warnings)
         try container.encodeIfPresent(waypoints, forKey: .waypoints)
         try container.encodeIfPresent(routes, forKey: .routes)
     }

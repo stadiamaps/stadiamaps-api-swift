@@ -22,14 +22,22 @@ public struct TraceAttributesBaseResponse: Codable, JSONEncodable, Hashable {
     /** The encoded polyline (https://developers.google.com/maps/documentation/utilities/polylinealgorithm) of the matched path. */
     public var shape: String?
     public var confidenceScore: Double?
+    /** Elevation along the matched path, in meters or feet depending on the requested units. */
+    public var elevation: [Double]?
+    /** Distance between elevation samples, in meters or feet depending on the requested units. */
+    public var elevationInterval: Double?
+    public var shapeAttributes: TraceShapeAttributes?
 
-    public init(edges: [TraceEdge]? = nil, admins: [AdminRegion]? = nil, matchedPoints: [MatchedPoint]? = nil, osmChangeset: Int? = nil, shape: String? = nil, confidenceScore: Double? = nil) {
+    public init(edges: [TraceEdge]? = nil, admins: [AdminRegion]? = nil, matchedPoints: [MatchedPoint]? = nil, osmChangeset: Int? = nil, shape: String? = nil, confidenceScore: Double? = nil, elevation: [Double]? = nil, elevationInterval: Double? = nil, shapeAttributes: TraceShapeAttributes? = nil) {
         self.edges = edges
         self.admins = admins
         self.matchedPoints = matchedPoints
         self.osmChangeset = osmChangeset
         self.shape = shape
         self.confidenceScore = confidenceScore
+        self.elevation = elevation
+        self.elevationInterval = elevationInterval
+        self.shapeAttributes = shapeAttributes
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -39,6 +47,9 @@ public struct TraceAttributesBaseResponse: Codable, JSONEncodable, Hashable {
         case osmChangeset = "osm_changeset"
         case shape
         case confidenceScore = "confidence_score"
+        case elevation
+        case elevationInterval = "elevation_interval"
+        case shapeAttributes = "shape_attributes"
     }
 
     // Encodable protocol methods
@@ -51,5 +62,8 @@ public struct TraceAttributesBaseResponse: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(osmChangeset, forKey: .osmChangeset)
         try container.encodeIfPresent(shape, forKey: .shape)
         try container.encodeIfPresent(confidenceScore, forKey: .confidenceScore)
+        try container.encodeIfPresent(elevation, forKey: .elevation)
+        try container.encodeIfPresent(elevationInterval, forKey: .elevationInterval)
+        try container.encodeIfPresent(shapeAttributes, forKey: .shapeAttributes)
     }
 }

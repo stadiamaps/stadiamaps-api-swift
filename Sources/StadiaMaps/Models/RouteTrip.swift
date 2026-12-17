@@ -20,8 +20,11 @@ public struct RouteTrip: Codable, JSONEncodable, Hashable {
     public var locations: [RoutingResponseWaypoint]
     public var legs: [RouteLeg]
     public var summary: RouteSummary
+    /** Base64-encoded OpenLR references for matched graph edges, when requested. */
+    public var linearReferences: [String]?
+    public var warnings: [Warning]?
 
-    public init(status: Int, statusMessage: String, units: RoutingLongUnits, language: RoutingLanguages, locations: [RoutingResponseWaypoint], legs: [RouteLeg], summary: RouteSummary) {
+    public init(status: Int, statusMessage: String, units: RoutingLongUnits, language: RoutingLanguages, locations: [RoutingResponseWaypoint], legs: [RouteLeg], summary: RouteSummary, linearReferences: [String]? = nil, warnings: [Warning]? = nil) {
         self.status = status
         self.statusMessage = statusMessage
         self.units = units
@@ -29,6 +32,8 @@ public struct RouteTrip: Codable, JSONEncodable, Hashable {
         self.locations = locations
         self.legs = legs
         self.summary = summary
+        self.linearReferences = linearReferences
+        self.warnings = warnings
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -39,6 +44,8 @@ public struct RouteTrip: Codable, JSONEncodable, Hashable {
         case locations
         case legs
         case summary
+        case linearReferences = "linear_references"
+        case warnings
     }
 
     // Encodable protocol methods
@@ -52,5 +59,7 @@ public struct RouteTrip: Codable, JSONEncodable, Hashable {
         try container.encode(locations, forKey: .locations)
         try container.encode(legs, forKey: .legs)
         try container.encode(summary, forKey: .summary)
+        try container.encodeIfPresent(linearReferences, forKey: .linearReferences)
+        try container.encodeIfPresent(warnings, forKey: .warnings)
     }
 }

@@ -12,34 +12,55 @@ import Foundation
 
 /** The node at the end of this edge */
 public struct EndNode: Codable, JSONEncodable, Hashable {
+    public static let stopImpactRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 7, exclusiveMaximum: false, multipleOf: nil)
     /** A set of edges intersecting this node. */
     public var intersectingEdges: [IntersectingEdge]?
     /** The elapsed time along the path to arrive at this node. */
     public var elapsedTime: Double?
+    /** The accumulated routing cost upon arriving at this node. */
+    public var elapsedCost: Double?
+    /** OSM node identifier at the end of the edge, when available. */
+    public var nodeId: Int64?
     /** The index into the `admins` list in which this node lies. */
     public var adminIndex: Int?
     public var type: NodeType?
+    /** Whether the node has a traffic signal. */
+    public var trafficSignal: Bool?
     /** True if this node is a fork. */
     public var fork: Bool?
     /** The canonical TZDB identifier for the node's time zone. */
     public var timeZone: String?
+    /** Time in seconds associated with the transition at this node. */
+    public var transitionTime: Double?
+    /** The intersection's relative impact on the transition to the next edge. Absent on the final edge. */
+    public var stopImpact: Int?
 
-    public init(intersectingEdges: [IntersectingEdge]? = nil, elapsedTime: Double? = nil, adminIndex: Int? = nil, type: NodeType? = nil, fork: Bool? = nil, timeZone: String? = nil) {
+    public init(intersectingEdges: [IntersectingEdge]? = nil, elapsedTime: Double? = nil, elapsedCost: Double? = nil, nodeId: Int64? = nil, adminIndex: Int? = nil, type: NodeType? = nil, trafficSignal: Bool? = nil, fork: Bool? = nil, timeZone: String? = nil, transitionTime: Double? = nil, stopImpact: Int? = nil) {
         self.intersectingEdges = intersectingEdges
         self.elapsedTime = elapsedTime
+        self.elapsedCost = elapsedCost
+        self.nodeId = nodeId
         self.adminIndex = adminIndex
         self.type = type
+        self.trafficSignal = trafficSignal
         self.fork = fork
         self.timeZone = timeZone
+        self.transitionTime = transitionTime
+        self.stopImpact = stopImpact
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case intersectingEdges = "intersecting_edges"
         case elapsedTime = "elapsed_time"
+        case elapsedCost = "elapsed_cost"
+        case nodeId = "node_id"
         case adminIndex = "admin_index"
         case type
+        case trafficSignal = "traffic_signal"
         case fork
         case timeZone = "time_zone"
+        case transitionTime = "transition_time"
+        case stopImpact = "stop_impact"
     }
 
     // Encodable protocol methods
@@ -48,9 +69,14 @@ public struct EndNode: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(intersectingEdges, forKey: .intersectingEdges)
         try container.encodeIfPresent(elapsedTime, forKey: .elapsedTime)
+        try container.encodeIfPresent(elapsedCost, forKey: .elapsedCost)
+        try container.encodeIfPresent(nodeId, forKey: .nodeId)
         try container.encodeIfPresent(adminIndex, forKey: .adminIndex)
         try container.encodeIfPresent(type, forKey: .type)
+        try container.encodeIfPresent(trafficSignal, forKey: .trafficSignal)
         try container.encodeIfPresent(fork, forKey: .fork)
         try container.encodeIfPresent(timeZone, forKey: .timeZone)
+        try container.encodeIfPresent(transitionTime, forKey: .transitionTime)
+        try container.encodeIfPresent(stopImpact, forKey: .stopImpact)
     }
 }

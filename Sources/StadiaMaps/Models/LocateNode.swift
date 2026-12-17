@@ -24,45 +24,64 @@ public struct LocateNode: Codable, JSONEncodable, Hashable {
     public var lat: Double
     /** The longitude of a point in the shape. */
     public var lon: Double
+    /** Node elevation in meters. */
+    public var elevation: Double?
     public var trafficSignal: Bool?
     public var type: NodeType?
     public var nodeId: NodeId?
     public var access: Access?
     public var edgeCount: Int?
+    /** Whether access is directly tagged, rather than inferred by defaults. */
+    public var taggedAccess: Bool?
     public var administrative: Administrative?
     public var intersectionType: IntersectionType?
     public var density: Int?
     public var localEdgeCount: Int?
     public var modeChange: Bool?
+    public var driveOnRight: Bool?
+    /** Whether the node is tagged as private. */
+    public var privateAccess: Bool?
+    /** Whether the intersection at this node is named. */
+    public var namedIntersection: Bool?
 
-    public init(lat: Double, lon: Double, trafficSignal: Bool? = nil, type: NodeType? = nil, nodeId: NodeId? = nil, access: Access? = nil, edgeCount: Int? = nil, administrative: Administrative? = nil, intersectionType: IntersectionType? = nil, density: Int? = nil, localEdgeCount: Int? = nil, modeChange: Bool? = nil) {
+    public init(lat: Double, lon: Double, elevation: Double? = nil, trafficSignal: Bool? = nil, type: NodeType? = nil, nodeId: NodeId? = nil, access: Access? = nil, edgeCount: Int? = nil, taggedAccess: Bool? = nil, administrative: Administrative? = nil, intersectionType: IntersectionType? = nil, density: Int? = nil, localEdgeCount: Int? = nil, modeChange: Bool? = nil, driveOnRight: Bool? = nil, privateAccess: Bool? = nil, namedIntersection: Bool? = nil) {
         self.lat = lat
         self.lon = lon
+        self.elevation = elevation
         self.trafficSignal = trafficSignal
         self.type = type
         self.nodeId = nodeId
         self.access = access
         self.edgeCount = edgeCount
+        self.taggedAccess = taggedAccess
         self.administrative = administrative
         self.intersectionType = intersectionType
         self.density = density
         self.localEdgeCount = localEdgeCount
         self.modeChange = modeChange
+        self.driveOnRight = driveOnRight
+        self.privateAccess = privateAccess
+        self.namedIntersection = namedIntersection
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case lat
         case lon
+        case elevation
         case trafficSignal = "traffic_signal"
         case type
         case nodeId = "node_id"
         case access
         case edgeCount = "edge_count"
+        case taggedAccess = "tagged_access"
         case administrative
         case intersectionType = "intersection_type"
         case density
         case localEdgeCount = "local_edge_count"
         case modeChange = "mode_change"
+        case driveOnRight = "drive_on_right"
+        case privateAccess = "private_access"
+        case namedIntersection = "named_intersection"
     }
 
     // Encodable protocol methods
@@ -71,15 +90,20 @@ public struct LocateNode: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(lat, forKey: .lat)
         try container.encode(lon, forKey: .lon)
+        try container.encodeIfPresent(elevation, forKey: .elevation)
         try container.encodeIfPresent(trafficSignal, forKey: .trafficSignal)
         try container.encodeIfPresent(type, forKey: .type)
         try container.encodeIfPresent(nodeId, forKey: .nodeId)
         try container.encodeIfPresent(access, forKey: .access)
         try container.encodeIfPresent(edgeCount, forKey: .edgeCount)
+        try container.encodeIfPresent(taggedAccess, forKey: .taggedAccess)
         try container.encodeIfPresent(administrative, forKey: .administrative)
         try container.encodeIfPresent(intersectionType, forKey: .intersectionType)
         try container.encodeIfPresent(density, forKey: .density)
         try container.encodeIfPresent(localEdgeCount, forKey: .localEdgeCount)
         try container.encodeIfPresent(modeChange, forKey: .modeChange)
+        try container.encodeIfPresent(driveOnRight, forKey: .driveOnRight)
+        try container.encodeIfPresent(privateAccess, forKey: .privateAccess)
+        try container.encodeIfPresent(namedIntersection, forKey: .namedIntersection)
     }
 }

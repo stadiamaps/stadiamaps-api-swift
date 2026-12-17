@@ -35,8 +35,10 @@ public struct MatrixRequest: Codable, JSONEncodable, Hashable {
     public var dateTime: TimeConstraintV1?
     /** Only applicable to one-to-many or many-to-one requests. This defaults to all locations. When specified explicitly, this option allows a partial result to be returned. This is basically equivalent to \"find the closest/best locations out of the full set.\" This can have a dramatic improvement for large requests. */
     public var matrixLocations: Int?
+    /** Adjusts the cost of traversing roads matched to each input line. Factors above 1 discourage traversal. Factors below 1 favor traversal where the backend permits them. An omitted factor defaults to 1. Current road closures can affect how Valhalla matches line endpoints, regardless of the request's traffic profile. */
+    public var linearCostFactors: [LinearCostFactorsInner]?
 
-    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, id: String? = nil, sources: [MatrixWaypoint], targets: [MatrixWaypoint], costing: MatrixCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, matrixLocations: Int? = nil) {
+    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, id: String? = nil, sources: [MatrixWaypoint], targets: [MatrixWaypoint], costing: MatrixCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, matrixLocations: Int? = nil, linearCostFactors: [LinearCostFactorsInner]? = nil) {
         self.units = units
         self.language = language
         self.directionsType = directionsType
@@ -47,6 +49,7 @@ public struct MatrixRequest: Codable, JSONEncodable, Hashable {
         self.costingOptions = costingOptions
         self.dateTime = dateTime
         self.matrixLocations = matrixLocations
+        self.linearCostFactors = linearCostFactors
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -60,6 +63,7 @@ public struct MatrixRequest: Codable, JSONEncodable, Hashable {
         case costingOptions = "costing_options"
         case dateTime = "date_time"
         case matrixLocations = "matrix_locations"
+        case linearCostFactors = "linear_cost_factors"
     }
 
     // Encodable protocol methods
@@ -76,6 +80,7 @@ public struct MatrixRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(costingOptions, forKey: .costingOptions)
         try container.encodeIfPresent(dateTime, forKey: .dateTime)
         try container.encodeIfPresent(matrixLocations, forKey: .matrixLocations)
+        try container.encodeIfPresent(linearCostFactors, forKey: .linearCostFactors)
     }
 }
 

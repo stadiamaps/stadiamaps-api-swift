@@ -28,6 +28,11 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         case separated
     }
 
+    public enum HovType: String, Codable, CaseIterable {
+        case hov2 = "HOV-2"
+        case hov3 = "HOV-3"
+    }
+
     /** Is there a sidewalk to the left of the edge? */
     public var sidewalkLeft: Bool?
     /** Is there a sidewalk to the right of the edge? */
@@ -56,6 +61,10 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
     public var accessRestriction: Bool?
     /** Is the edge destination only? If so, it will not be routed through. */
     public var destinationOnly: Bool?
+    /** Whether the edge is destination-only for heavy goods vehicles. */
+    public var destinationOnlyHgv: Bool?
+    /** Whether the edge leads to a dead end. */
+    public var deadend: Bool?
     public var geoAttributes: GeoAttributes?
     public var startRestriction: Restrictions?
     /** Indication of the type of cycle lane (if any) present along an edge. */
@@ -73,12 +82,14 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
     /** Is the edge part of a bridge? */
     public var bridge: Bool?
     public var classification: HighwayClassification?
+    /** The HOV designation when access is limited to high-occupancy vehicles. */
+    public var hovType: HovType?
     /** Is the edge a toll road? */
     public var toll: Bool?
     /** Is the edge a tunnel? */
     public var tunnel: Bool?
 
-    public init(sidewalkLeft: Bool? = nil, sidewalkRight: Bool? = nil, laneCount: Int? = nil, stopSign: Bool? = nil, sacScale: SacScale? = nil, yieldSign: Bool? = nil, notThru: Bool? = nil, forward: Bool? = nil, endNode: NodeId? = nil, truckRoute: Bool? = nil, speeds: Speeds? = nil, bikeNetwork: Bool? = nil, roundAbout: Bool? = nil, trafficSignal: Bool? = nil, accessRestriction: Bool? = nil, destinationOnly: Bool? = nil, geoAttributes: GeoAttributes? = nil, startRestriction: Restrictions? = nil, cycleLane: CycleLane? = nil, endRestriction: Restrictions? = nil, seasonal: Bool? = nil, countryCrossing: Bool? = nil, partOfComplexRestriction: Bool? = nil, hasSign: Bool? = nil, access: Restrictions? = nil, bridge: Bool? = nil, classification: HighwayClassification? = nil, toll: Bool? = nil, tunnel: Bool? = nil) {
+    public init(sidewalkLeft: Bool? = nil, sidewalkRight: Bool? = nil, laneCount: Int? = nil, stopSign: Bool? = nil, sacScale: SacScale? = nil, yieldSign: Bool? = nil, notThru: Bool? = nil, forward: Bool? = nil, endNode: NodeId? = nil, truckRoute: Bool? = nil, speeds: Speeds? = nil, bikeNetwork: Bool? = nil, roundAbout: Bool? = nil, trafficSignal: Bool? = nil, accessRestriction: Bool? = nil, destinationOnly: Bool? = nil, destinationOnlyHgv: Bool? = nil, deadend: Bool? = nil, geoAttributes: GeoAttributes? = nil, startRestriction: Restrictions? = nil, cycleLane: CycleLane? = nil, endRestriction: Restrictions? = nil, seasonal: Bool? = nil, countryCrossing: Bool? = nil, partOfComplexRestriction: Bool? = nil, hasSign: Bool? = nil, access: Restrictions? = nil, bridge: Bool? = nil, classification: HighwayClassification? = nil, hovType: HovType? = nil, toll: Bool? = nil, tunnel: Bool? = nil) {
         self.sidewalkLeft = sidewalkLeft
         self.sidewalkRight = sidewalkRight
         self.laneCount = laneCount
@@ -95,6 +106,8 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         self.trafficSignal = trafficSignal
         self.accessRestriction = accessRestriction
         self.destinationOnly = destinationOnly
+        self.destinationOnlyHgv = destinationOnlyHgv
+        self.deadend = deadend
         self.geoAttributes = geoAttributes
         self.startRestriction = startRestriction
         self.cycleLane = cycleLane
@@ -106,6 +119,7 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         self.access = access
         self.bridge = bridge
         self.classification = classification
+        self.hovType = hovType
         self.toll = toll
         self.tunnel = tunnel
     }
@@ -127,6 +141,8 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         case trafficSignal = "traffic_signal"
         case accessRestriction = "access_restriction"
         case destinationOnly = "destination_only"
+        case destinationOnlyHgv = "destination_only_hgv"
+        case deadend
         case geoAttributes = "geo_attributes"
         case startRestriction = "start_restriction"
         case cycleLane = "cycle_lane"
@@ -138,6 +154,7 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         case access
         case bridge
         case classification
+        case hovType = "hov_type"
         case toll
         case tunnel
     }
@@ -162,6 +179,8 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(trafficSignal, forKey: .trafficSignal)
         try container.encodeIfPresent(accessRestriction, forKey: .accessRestriction)
         try container.encodeIfPresent(destinationOnly, forKey: .destinationOnly)
+        try container.encodeIfPresent(destinationOnlyHgv, forKey: .destinationOnlyHgv)
+        try container.encodeIfPresent(deadend, forKey: .deadend)
         try container.encodeIfPresent(geoAttributes, forKey: .geoAttributes)
         try container.encodeIfPresent(startRestriction, forKey: .startRestriction)
         try container.encodeIfPresent(cycleLane, forKey: .cycleLane)
@@ -173,6 +192,7 @@ public struct LocateDetailedEdge: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(access, forKey: .access)
         try container.encodeIfPresent(bridge, forKey: .bridge)
         try container.encodeIfPresent(classification, forKey: .classification)
+        try container.encodeIfPresent(hovType, forKey: .hovType)
         try container.encodeIfPresent(toll, forKey: .toll)
         try container.encodeIfPresent(tunnel, forKey: .tunnel)
     }

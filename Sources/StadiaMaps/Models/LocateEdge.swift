@@ -27,16 +27,20 @@ public struct LocateEdge: Codable, JSONEncodable, Hashable {
     /** A base64-encoded [OpenLR location reference](https://www.openlr-association.com/fileadmin/user_upload/openlr-whitepaper_v1.5.pdf), for a graph edge of the road network matched by the query. */
     public var linearReference: String?
     public var outboundReach: Int?
+    /** The edge heading in degrees clockwise from north at the correlated point. */
     public var heading: Float?
     public var inboundReach: Int?
     public var distance: Float?
-    /** Predicted speed information based on historical data. If available, this will include 2016 entries. Each entry represents 5 minutes, where the first entry represents midnight on Monday, the second entry represents 00:05 on Monday, etc. */
-    public var predictedSpeeds: [Int]?
+    /** Whether the edge has a shoulder. */
+    public var shoulder: Bool?
+    public var boundingCircle: LocateEdgeBoundingCircle?
+    /** Access restrictions that apply to this edge (verbose output only). */
+    public var accessRestrictions: [LocateAccessRestriction]?
     public var edgeInfo: LocateEdgeInfo?
     public var edge: LocateDetailedEdge?
     public var warnings: [String]?
 
-    public init(edgeId: NodeId? = nil, wayId: Int? = nil, correlatedLat: Double, correlatedLon: Double, percentAlong: Double, sideOfStreet: SideOfStreet, linearReference: String? = nil, outboundReach: Int? = nil, heading: Float? = nil, inboundReach: Int? = nil, distance: Float? = nil, predictedSpeeds: [Int]? = nil, edgeInfo: LocateEdgeInfo? = nil, edge: LocateDetailedEdge? = nil, warnings: [String]? = nil) {
+    public init(edgeId: NodeId? = nil, wayId: Int? = nil, correlatedLat: Double, correlatedLon: Double, percentAlong: Double, sideOfStreet: SideOfStreet, linearReference: String? = nil, outboundReach: Int? = nil, heading: Float? = nil, inboundReach: Int? = nil, distance: Float? = nil, shoulder: Bool? = nil, boundingCircle: LocateEdgeBoundingCircle? = nil, accessRestrictions: [LocateAccessRestriction]? = nil, edgeInfo: LocateEdgeInfo? = nil, edge: LocateDetailedEdge? = nil, warnings: [String]? = nil) {
         self.edgeId = edgeId
         self.wayId = wayId
         self.correlatedLat = correlatedLat
@@ -48,7 +52,9 @@ public struct LocateEdge: Codable, JSONEncodable, Hashable {
         self.heading = heading
         self.inboundReach = inboundReach
         self.distance = distance
-        self.predictedSpeeds = predictedSpeeds
+        self.shoulder = shoulder
+        self.boundingCircle = boundingCircle
+        self.accessRestrictions = accessRestrictions
         self.edgeInfo = edgeInfo
         self.edge = edge
         self.warnings = warnings
@@ -66,7 +72,9 @@ public struct LocateEdge: Codable, JSONEncodable, Hashable {
         case heading
         case inboundReach = "inbound_reach"
         case distance
-        case predictedSpeeds = "predicted_speeds"
+        case shoulder
+        case boundingCircle = "bounding_circle"
+        case accessRestrictions = "access_restrictions"
         case edgeInfo = "edge_info"
         case edge
         case warnings
@@ -87,7 +95,9 @@ public struct LocateEdge: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(heading, forKey: .heading)
         try container.encodeIfPresent(inboundReach, forKey: .inboundReach)
         try container.encodeIfPresent(distance, forKey: .distance)
-        try container.encodeIfPresent(predictedSpeeds, forKey: .predictedSpeeds)
+        try container.encodeIfPresent(shoulder, forKey: .shoulder)
+        try container.encodeIfPresent(boundingCircle, forKey: .boundingCircle)
+        try container.encodeIfPresent(accessRestrictions, forKey: .accessRestrictions)
         try container.encodeIfPresent(edgeInfo, forKey: .edgeInfo)
         try container.encodeIfPresent(edge, forKey: .edge)
         try container.encodeIfPresent(warnings, forKey: .warnings)

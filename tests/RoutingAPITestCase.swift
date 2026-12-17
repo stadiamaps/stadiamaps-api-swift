@@ -51,24 +51,6 @@ final class RoutingAPITestCase: IntegrationXCTestCase {
         }))
     }
 
-    func testOsrmParseRegression() throws {
-        let json = """
-        {
-            "modifier": "right",
-            "instruction": "Exit the roundabout onto Rua António da Conceição Bento.",
-            "type": "exit roundabout",
-            "bearing_after": 15,
-            "bearing_before": 316,
-            "location": [
-                -9.380354,
-                39.358754
-            ]
-        }
-        """
-        let maneuver = try JSONDecoder().decode(OsrmStepManeuver.self, from: XCTUnwrap(json.data(using: .utf8)))
-        XCTAssertEqual(maneuver.type, .exitRoundabout, "Failed to parse maneuver type")
-    }
-
     func testRouteWithAlternates() async throws {
         let req = RouteRequest(units: .mi,
                                id: "route",
@@ -201,11 +183,15 @@ final class RoutingAPITestCase: IntegrationXCTestCase {
             costing: .pedestrian,
             linearReferences: true
         )
-        let res = try await RoutingAPI.mapMatch(mapMatchRequest: req)
+        guard case let .typeMapMatchRouteResponse(res) = try await RoutingAPI.mapMatch(mapMatchRequest: req) else {
+            XCTFail("Expected a Valhalla JSON format map-match response")
+            return
+        }
         XCTAssertEqual(req.id, res.id)
         XCTAssertEqual(res.trip.status, 0)
         XCTAssertEqual(res.trip.units, .kilometers)
         XCTAssertEqual(res.trip.legs.count, 1)
+        XCTAssertFalse(try XCTUnwrap(res.trip.linearReferences).isEmpty)
     }
 
     func testTraceAttributes() async throws {

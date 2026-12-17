@@ -26,7 +26,7 @@ public struct BaseTraceRequest: Codable, JSONEncodable, Hashable {
     public var costing: MapMatchCostingModel
     public var costingOptions: CostingOptions?
     public var dateTime: TimeConstraintV1?
-    /** Three snapping modes provide some control over how the map matching occurs. `edge_walk` is fast, but requires extremely precise data that matches the route graph almost perfectly. `map_snap` can handle significantly noisier data, but is very expensive. `walk_or_snap`, the default, tries to use edge walking first and falls back to map matching if edge walking fails. In general, you should not need to change this parameter unless you want to trace a multi-leg route with multiple `break` locations in the `shape`. */
+    /** Three snapping modes provide some control over how the map matching occurs. `edge_walk` is fast, but requires extremely precise data that matches the route graph almost perfectly. (NB: edge_walk should never be used on shapes from traffic-influenced routing, as these have extra vertices!) `map_snap` can handle significantly noisier data, but is very expensive. `walk_or_snap`, the default, tries to use edge walking first and falls back to map matching if edge walking fails.  In general, you should not need to change this parameter unless you want to trace a multi-leg route with multiple `break` locations in the `shape`. */
     public var shapeMatch: ShapeMatch?
 
     public init(id: String? = nil, shape: [MapMatchWaypoint]? = nil, encodedPolyline: String? = nil, costing: MapMatchCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, shapeMatch: ShapeMatch? = nil) {

@@ -24,8 +24,10 @@ public struct OsrmRouteLeg: Codable, JSONEncodable, Hashable {
     public var viaWaypoints: [OsrmViaWaypoint]?
     /** Administrative regions visited along the leg. */
     public var admins: [OsrmAdmin]?
+    /** Closures along the leg (requires a traffic-influenced routing profile). */
+    public var closures: [OsrmRouteLegClosuresInner]?
 
-    public init(distance: Double, duration: Double, weight: Double? = nil, summary: String? = nil, steps: [OsrmRouteStep], annotation: OsrmAnnotation? = nil, viaWaypoints: [OsrmViaWaypoint]? = nil, admins: [OsrmAdmin]? = nil) {
+    public init(distance: Double, duration: Double, weight: Double? = nil, summary: String? = nil, steps: [OsrmRouteStep], annotation: OsrmAnnotation? = nil, viaWaypoints: [OsrmViaWaypoint]? = nil, admins: [OsrmAdmin]? = nil, closures: [OsrmRouteLegClosuresInner]? = nil) {
         self.distance = distance
         self.duration = duration
         self.weight = weight
@@ -34,6 +36,7 @@ public struct OsrmRouteLeg: Codable, JSONEncodable, Hashable {
         self.annotation = annotation
         self.viaWaypoints = viaWaypoints
         self.admins = admins
+        self.closures = closures
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -45,6 +48,7 @@ public struct OsrmRouteLeg: Codable, JSONEncodable, Hashable {
         case annotation
         case viaWaypoints = "via_waypoints"
         case admins
+        case closures
     }
 
     // Encodable protocol methods
@@ -59,5 +63,6 @@ public struct OsrmRouteLeg: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(annotation, forKey: .annotation)
         try container.encodeIfPresent(viaWaypoints, forKey: .viaWaypoints)
         try container.encodeIfPresent(admins, forKey: .admins)
+        try container.encodeIfPresent(closures, forKey: .closures)
     }
 }

@@ -17,6 +17,8 @@ public struct TraceAttributesRequest: Codable, JSONEncodable, Hashable {
         case walkOrSnap = "walk_or_snap"
     }
 
+    public static let alternatesRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    public static let beginTimeRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 4_294_967_295, exclusiveMaximum: false, multipleOf: nil)
     /** An identifier to disambiguate requests (echoed by the server). */
     public var id: String?
     /** REQUIRED if `encoded_polyline` is not present. Note that `break` type locations are only supported when `shape_match` is set to `map_match`. */
@@ -26,15 +28,24 @@ public struct TraceAttributesRequest: Codable, JSONEncodable, Hashable {
     public var costing: MapMatchCostingModel
     public var costingOptions: CostingOptions?
     public var dateTime: TimeConstraintV1?
-    /** Three snapping modes provide some control over how the map matching occurs. `edge_walk` is fast, but requires extremely precise data that matches the route graph almost perfectly. `map_snap` can handle significantly noisier data, but is very expensive. `walk_or_snap`, the default, tries to use edge walking first and falls back to map matching if edge walking fails. In general, you should not need to change this parameter unless you want to trace a multi-leg route with multiple `break` locations in the `shape`. */
+    /** Three snapping modes provide some control over how the map matching occurs. `edge_walk` is fast, but requires extremely precise data that matches the route graph almost perfectly. (NB: edge_walk should never be used on shapes from traffic-influenced routing, as these have extra vertices!) `map_snap` can handle significantly noisier data, but is very expensive. `walk_or_snap`, the default, tries to use edge walking first and falls back to map matching if edge walking fails.  In general, you should not need to change this parameter unless you want to trace a multi-leg route with multiple `break` locations in the `shape`. */
     public var shapeMatch: ShapeMatch?
     /** If present, provides either a whitelist or a blacklist of keys to include/exclude in the response. This key is optional, and if omitted from the request, all available info will be returned. */
     public var filters: TraceAttributeFilterOptions?
-    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter. Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API. NOTE: This has no effect on the OSRM response format. */
+    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter.  Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API.  NOTE: This has no effect on the OSRM response format. */
     public var elevationInterval: Float? = 0.0
     public var units: DistanceUnit?
+    /** The number of alternate matches to request in addition to the best match. */
+    public var alternates: Int?
+    /** The starting Unix timestamp in seconds, used with `durations`. */
+    public var beginTime: Int?
+    /** Elapsed seconds between successive trace points. Provide one duration per pair of points. */
+    public var durations: [Double]?
+    /** Use input timestamps or durations to compute elapsed times instead of routing estimates. */
+    public var useTimestamps: Bool? = false
+    public var traceOptions: MapMatchTraceOptions?
 
-    public init(id: String? = nil, shape: [MapMatchWaypoint]? = nil, encodedPolyline: String? = nil, costing: MapMatchCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, shapeMatch: ShapeMatch? = nil, filters: TraceAttributeFilterOptions? = nil, elevationInterval: Float? = 0.0, units: DistanceUnit? = nil) {
+    public init(id: String? = nil, shape: [MapMatchWaypoint]? = nil, encodedPolyline: String? = nil, costing: MapMatchCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, shapeMatch: ShapeMatch? = nil, filters: TraceAttributeFilterOptions? = nil, elevationInterval: Float? = 0.0, units: DistanceUnit? = nil, alternates: Int? = nil, beginTime: Int? = nil, durations: [Double]? = nil, useTimestamps: Bool? = false, traceOptions: MapMatchTraceOptions? = nil) {
         self.id = id
         self.shape = shape
         self.encodedPolyline = encodedPolyline
@@ -45,6 +56,11 @@ public struct TraceAttributesRequest: Codable, JSONEncodable, Hashable {
         self.filters = filters
         self.elevationInterval = elevationInterval
         self.units = units
+        self.alternates = alternates
+        self.beginTime = beginTime
+        self.durations = durations
+        self.useTimestamps = useTimestamps
+        self.traceOptions = traceOptions
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -58,6 +74,11 @@ public struct TraceAttributesRequest: Codable, JSONEncodable, Hashable {
         case filters
         case elevationInterval = "elevation_interval"
         case units
+        case alternates
+        case beginTime = "begin_time"
+        case durations
+        case useTimestamps = "use_timestamps"
+        case traceOptions = "trace_options"
     }
 
     // Encodable protocol methods
@@ -74,6 +95,11 @@ public struct TraceAttributesRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(filters, forKey: .filters)
         try container.encodeIfPresent(elevationInterval, forKey: .elevationInterval)
         try container.encodeIfPresent(units, forKey: .units)
+        try container.encodeIfPresent(alternates, forKey: .alternates)
+        try container.encodeIfPresent(beginTime, forKey: .beginTime)
+        try container.encodeIfPresent(durations, forKey: .durations)
+        try container.encodeIfPresent(useTimestamps, forKey: .useTimestamps)
+        try container.encodeIfPresent(traceOptions, forKey: .traceOptions)
     }
 }
 

@@ -54,10 +54,10 @@ open class RoutingAPI {
      Match a recorded route to the road network.
 
      - parameter mapMatchRequest: (body)  (optional)
-     - returns: MapMatchRouteResponse
+     - returns: MapMatch200Response
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func mapMatch(mapMatchRequest: MapMatchRequest? = nil) async throws -> MapMatchRouteResponse {
+    open class func mapMatch(mapMatchRequest: MapMatchRequest? = nil) async throws -> MapMatch200Response {
         try await mapMatchWithRequestBuilder(mapMatchRequest: mapMatchRequest).execute().body
     }
 
@@ -69,9 +69,9 @@ open class RoutingAPI {
        - type: apiKey api_key (QUERY)
        - name: ApiKeyAuth
      - parameter mapMatchRequest: (body)  (optional)
-     - returns: RequestBuilder<MapMatchRouteResponse>
+     - returns: RequestBuilder<MapMatch200Response>
      */
-    open class func mapMatchWithRequestBuilder(mapMatchRequest: MapMatchRequest? = nil) -> RequestBuilder<MapMatchRouteResponse> {
+    open class func mapMatchWithRequestBuilder(mapMatchRequest: MapMatchRequest? = nil) -> RequestBuilder<MapMatch200Response> {
         let localVariablePath = "/map_match/v1"
         let localVariableURLString = StadiaMapsAPI.basePath + localVariablePath
         let localVariableParameters = JSONEncodingHelper.encodingParameters(forEncodableObject: mapMatchRequest)
@@ -84,7 +84,7 @@ open class RoutingAPI {
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
 
-        let localVariableRequestBuilder: RequestBuilder<MapMatchRouteResponse>.Type = StadiaMapsAPI.requestBuilderFactory.getBuilder()
+        let localVariableRequestBuilder: RequestBuilder<MapMatch200Response>.Type = StadiaMapsAPI.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true)
     }
@@ -220,7 +220,7 @@ open class RoutingAPI {
     /**
      Calculate a time distance matrix for use in an optimizer.
      - POST /matrix/v1
-     - The time distance matrix API lets you compare travel times between a set of possible start and end points. See https://docs.stadiamaps.com/limits/ for documentation of our latest limits.
+     - The time distance matrix API lets you compare travel times between a set of possible start and end points.  See https://docs.stadiamaps.com/limits/ for documentation of our latest limits.
      - API Key:
        - type: apiKey api_key (QUERY)
        - name: ApiKeyAuth

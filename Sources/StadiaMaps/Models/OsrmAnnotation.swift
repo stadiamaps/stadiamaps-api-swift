@@ -19,13 +19,16 @@ public struct OsrmAnnotation: Codable, JSONEncodable, Hashable {
     /** The estimated speed of travel between each pair of coordinates in meters/sec. */
     public var speed: [Double]?
     public var maxspeed: [OsrmSpeedLimit]?
+    /** Live traffic congestion between consecutive shape points. Zero indicates unknown congestion. */
+    public var congestion: [Int]?
 
-    public init(distance: [Double]? = nil, duration: [Double]? = nil, weight: [Int]? = nil, speed: [Double]? = nil, maxspeed: [OsrmSpeedLimit]? = nil) {
+    public init(distance: [Double]? = nil, duration: [Double]? = nil, weight: [Int]? = nil, speed: [Double]? = nil, maxspeed: [OsrmSpeedLimit]? = nil, congestion: [Int]? = nil) {
         self.distance = distance
         self.duration = duration
         self.weight = weight
         self.speed = speed
         self.maxspeed = maxspeed
+        self.congestion = congestion
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -34,6 +37,7 @@ public struct OsrmAnnotation: Codable, JSONEncodable, Hashable {
         case weight
         case speed
         case maxspeed
+        case congestion
     }
 
     // Encodable protocol methods
@@ -45,5 +49,6 @@ public struct OsrmAnnotation: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(weight, forKey: .weight)
         try container.encodeIfPresent(speed, forKey: .speed)
         try container.encodeIfPresent(maxspeed, forKey: .maxspeed)
+        try container.encodeIfPresent(congestion, forKey: .congestion)
     }
 }

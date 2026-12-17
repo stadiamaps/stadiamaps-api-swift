@@ -11,11 +11,21 @@ import Foundation
 #endif
 
 public struct IsochroneProperties: Codable, JSONEncodable, Hashable {
+    public enum ModelType: String, Codable, CaseIterable {
+        case input
+        case snapped
+    }
+
     public enum Metric: String, Codable, CaseIterable {
         case time
         case distance
     }
 
+    public static let locationIndexRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    /** Index of the input location for a location feature. */
+    public var locationIndex: Int?
+    /** Identifies the coordinates represented by a location feature. */
+    public var type: ModelType?
     public var fillColor: String?
     public var opacity: Float?
     public var fill: String?
@@ -24,7 +34,9 @@ public struct IsochroneProperties: Codable, JSONEncodable, Hashable {
     public var contour: Float?
     public var metric: Metric?
 
-    public init(fillColor: String? = nil, opacity: Float? = nil, fill: String? = nil, fillOpacity: Float? = nil, color: String? = nil, contour: Float? = nil, metric: Metric? = nil) {
+    public init(locationIndex: Int? = nil, type: ModelType? = nil, fillColor: String? = nil, opacity: Float? = nil, fill: String? = nil, fillOpacity: Float? = nil, color: String? = nil, contour: Float? = nil, metric: Metric? = nil) {
+        self.locationIndex = locationIndex
+        self.type = type
         self.fillColor = fillColor
         self.opacity = opacity
         self.fill = fill
@@ -35,6 +47,8 @@ public struct IsochroneProperties: Codable, JSONEncodable, Hashable {
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case locationIndex = "location_index"
+        case type
         case fillColor
         case opacity
         case fill
@@ -48,6 +62,8 @@ public struct IsochroneProperties: Codable, JSONEncodable, Hashable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(locationIndex, forKey: .locationIndex)
+        try container.encodeIfPresent(type, forKey: .type)
         try container.encodeIfPresent(fillColor, forKey: .fillColor)
         try container.encodeIfPresent(opacity, forKey: .opacity)
         try container.encodeIfPresent(fill, forKey: .fill)

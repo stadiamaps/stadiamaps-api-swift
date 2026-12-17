@@ -35,7 +35,7 @@ public struct GeocodingGeoJSONProperties: Codable, JSONEncodable, Hashable {
     public var source: String?
     /** The name of the place, the street address including house number, or label of similar relevance. If your app is localized to a specific region, you may get better display results by combining name, locality OR region (or neither?), and postal code together in the local format. Experiment with what works best for your use case. */
     public var name: String?
-    /** The accuracy of the geographic coordinates in the result. This value is a property of the result itself and won't change based on the query. A point result means that the record can reasonably be represented by a single geographic point. Addresses, venues, or interpolated addresses usually have point accuracy. Larger areas, such as a city or country, cannot be represented by a single point, so a centroid is given instead. */
+    /** The accuracy of the geographic coordinates in the result. This value is a property of the result itself and won't change based on the query.  A point result means that the record can reasonably be represented by a single geographic point. Addresses, venues, or interpolated addresses usually have point accuracy.  Larger areas, such as a city or country, cannot be represented by a single point, so a centroid is given instead. */
     public var accuracy: Accuracy?
     public var addendum: GeocodingGeoJSONPropertiesAddendum?
     public var continent: String?

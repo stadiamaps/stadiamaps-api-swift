@@ -10,9 +10,10 @@ import Foundation
     import AnyCodable
 #endif
 
-/** A routing profile that determines which roads you can access, and how desirable they are based on the type of travel and other parameters. Profiles with a &#x60;_traffic&#x60; suffix use heuristically-selected traffic data sources to improve ETA and time-dependent route quality while balancing the credit cost. The &#x60;_traffic_premium&#x60; profiles leverage multiple types of data for maximum accuracy. Traffic-influenced profiles use the same costing options as their base profile (e.g., use the &#x60;auto&#x60; key in &#x60;costing_options&#x60; for &#x60;auto_traffic&#x60;). */
+/** A routing profile that determines which roads you can access, and how desirable they are based on the type of travel and other parameters.  &#x60;auto_pedestrian&#x60; and &#x60;bikeshare&#x60; are multimodal profiles. You can set preferences per mode of travel under the respective &#x60;costing_options&#x60; (e.g. &#x60;costing_options.auto&#x60; and &#x60;costing_options.pedestrian&#x60; for &#x60;auto_pedestrian&#x60;).  &#x60;auto_pedestrian&#x60; requires exactly two locations: the driving origin, and the final destination. Routing will attempt to find the nearest parking and then travel on foot to the destination.  Profiles with a &#x60;_traffic&#x60; suffix use heuristically-selected traffic data sources to improve ETA and time-dependent route quality while balancing the credit cost. The &#x60;_traffic_premium&#x60; profiles leverage multiple types of data for maximum accuracy. Traffic-influenced profiles use the same costing options as their base profile (e.g., use the &#x60;auto&#x60; key in &#x60;costing_options&#x60; for &#x60;auto_traffic&#x60;). */
 public enum CostingModel: String, Codable, CaseIterable {
     case auto
+    case autoPedestrian = "auto_pedestrian"
     case autoTraffic = "auto_traffic"
     case autoTrafficPremium = "auto_traffic_premium"
     case bus

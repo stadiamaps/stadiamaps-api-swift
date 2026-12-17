@@ -26,7 +26,7 @@ final class GeospatialAPIIntegrationTestCase: IntegrationXCTestCase {
 
         XCTAssertEqual(req.id, res.id)
         XCTAssertEqual(res.height?.count, 1)
-        XCTAssertTrue(res.height?.first ?? -1 > 0)
+        XCTAssertGreaterThan(try XCTUnwrap(res.height?.first ?? nil), 0)
         XCTAssertEqual(req.shape, res.shape)
     }
 
@@ -37,7 +37,7 @@ final class GeospatialAPIIntegrationTestCase: IntegrationXCTestCase {
         XCTAssertEqual(req.id, res.id)
         // NOTE: Original line is 253 points; the resampled line will be much smaller
         XCTAssertLessThan(res.height?.count ?? 0, 100)
-        XCTAssertTrue(res.height?.first ?? -1 > 0)
+        XCTAssertGreaterThan(try XCTUnwrap(res.height?.first ?? nil), 0)
     }
 
     func testElevationWithRanges() async throws {

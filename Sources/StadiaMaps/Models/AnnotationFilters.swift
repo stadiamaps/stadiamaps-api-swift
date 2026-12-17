@@ -21,10 +21,12 @@ public struct AnnotationFilters: Codable, JSONEncodable, Hashable {
         case shapeAttributesPeriodSpeedLimit = "shape_attributes.speed_limit"
         case shapeAttributesPeriodTime = "shape_attributes.time"
         case shapeAttributesPeriodLength = "shape_attributes.length"
+        case shapeAttributesPeriodCongestion = "shape_attributes.congestion"
+        case shapeAttributesPeriodClosure = "shape_attributes.closure"
     }
 
     public var action: Action?
-    /** A set of granular attributes to include between every pair of coordinates along the route. This can significantly increase the response size. */
+    /** A set of granular attributes to include between every pair of coordinates along the route. This can significantly increase the response size. Congestion and closures require a routing request that uses live traffic. */
     public var attributes: [Attributes]?
 
     public init(action: Action? = nil, attributes: [Attributes]? = nil) {

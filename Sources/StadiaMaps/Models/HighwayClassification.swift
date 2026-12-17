@@ -22,43 +22,6 @@ public struct HighwayClassification: Codable, JSONEncodable, Hashable {
         case impassable
     }
 
-    public enum Use: String, Codable, CaseIterable {
-        case road
-        case ramp
-        case turnChannel = "turn_channel"
-        case track
-        case driveway
-        case alley
-        case parkingAisle = "parking_aisle"
-        case emergencyAccess = "emergency_access"
-        case driveThrough = "drive_through"
-        case culdesac
-        case livingStreet = "living_street"
-        case serviceRoad = "service_road"
-        case cycleway
-        case mountainBike = "mountain_bike"
-        case sidewalk
-        case footway
-        case elevator
-        case steps
-        case escalator
-        case path
-        case pedestrian
-        case bridleway
-        case pedestrianCrossing = "pedestrian_crossing"
-        case restArea = "rest_area"
-        case serviceArea = "service_area"
-        case other
-        case rail
-        case ferry
-        case railFerry = "rail-ferry"
-        case bus
-        case egressConnection = "egress_connection"
-        case platformConnection = "platform_connection"
-        case transitConnection = "transit_connection"
-        case construction
-    }
-
     public enum Classification: String, Codable, CaseIterable {
         case motorway
         case trunk
@@ -76,11 +39,11 @@ public struct HighwayClassification: Codable, JSONEncodable, Hashable {
     public var link: Bool?
     /** A representation of the smoothness of the highway. This is used for costing and access checks based on the vehicle type. */
     public var surface: Surface?
-    public var use: Use?
+    public var use: EdgeUse?
     /** The classification/importance of the road/path. Used for a variety of purposes including fallback speed estimation and access for certain vehicle types. */
     public var classification: Classification?
 
-    public init(_internal: Bool? = nil, link: Bool? = nil, surface: Surface? = nil, use: Use? = nil, classification: Classification? = nil) {
+    public init(_internal: Bool? = nil, link: Bool? = nil, surface: Surface? = nil, use: EdgeUse? = nil, classification: Classification? = nil) {
         self._internal = _internal
         self.link = link
         self.surface = surface

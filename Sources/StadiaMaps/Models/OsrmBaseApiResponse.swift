@@ -30,17 +30,20 @@ public struct OsrmBaseApiResponse: Codable, JSONEncodable, Hashable {
     public var code: Code
     public var message: String?
     public var dataVersion: String?
+    public var warnings: [Warning]?
 
-    public init(code: Code, message: String? = nil, dataVersion: String? = nil) {
+    public init(code: Code, message: String? = nil, dataVersion: String? = nil, warnings: [Warning]? = nil) {
         self.code = code
         self.message = message
         self.dataVersion = dataVersion
+        self.warnings = warnings
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case code
         case message
         case dataVersion = "data_version"
+        case warnings
     }
 
     // Encodable protocol methods
@@ -50,5 +53,6 @@ public struct OsrmBaseApiResponse: Codable, JSONEncodable, Hashable {
         try container.encode(code, forKey: .code)
         try container.encodeIfPresent(message, forKey: .message)
         try container.encodeIfPresent(dataVersion, forKey: .dataVersion)
+        try container.encodeIfPresent(warnings, forKey: .warnings)
     }
 }

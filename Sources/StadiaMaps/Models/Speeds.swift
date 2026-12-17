@@ -16,11 +16,11 @@ public struct Speeds: Codable, JSONEncodable, Hashable {
         case tagged
     }
 
-    /** Does this edge have predicted (historical) speed records? */
+    /** Does this edge have predicted (historical) speed records? Always false in nearest_roads v1; use trace_attributes for traffic details. */
     public var predicted: Bool?
-    /** Speed when there is no traffic, in kph. */
+    /** Speed when there is heavy traffic, in kph. Always zero in nearest_roads v1; use trace_attributes for traffic details. */
     public var constrainedFlow: Int?
-    /** Speed when there is heavy traffic, in kph. */
+    /** Speed when there is no traffic, in kph. Always zero in nearest_roads v1; use trace_attributes for traffic details. */
     public var freeFlow: Int?
     /** The type of speed which is used when setting default speeds. When `tagged`, the explicit `max_speed` tags from OpenStreetMap are being used. When `classified`, the values are being inferred from the highway classification. */
     public var type: ModelType?

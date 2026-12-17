@@ -22,6 +22,11 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         case osrm
     }
 
+    public enum ShapeFormat: String, Codable, CaseIterable {
+        case polyline6
+        case polyline5
+    }
+
     public static let locationsRule = ArrayRule(minItems: 3, maxItems: nil, uniqueItems: false)
     public var units: DistanceUnit?
     public var language: RoutingLanguages?
@@ -33,6 +38,12 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
     public var bannerInstructions: Bool?
     /** Optionally includes voice instructions with timing information for turn-by-turn navigation. This is only available in the OSRM format. */
     public var voiceInstructions: Bool?
+    /** Includes turn-lane guidance on maneuvers in the default JSON format, where available. The OSRM format always includes lane data. */
+    public var turnLanes: Bool? = false
+    /** Includes administrative regions and boundary crossings in leg summaries in the default JSON format. The OSRM format always includes an `admins` array on each leg and includes `admin_index` on intersections by default. It omits the `admin_crossings` array. */
+    public var adminCrossings: Bool? = false
+    /** Precision of the output geometry in OSRM format. Encoded trace inputs always use polyline6. */
+    public var shapeFormat: ShapeFormat? = .polyline6
     public var filters: AnnotationFilters?
     /** An identifier to disambiguate requests (echoed by the server). */
     public var id: String?
@@ -41,16 +52,21 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
     public var costing: MatrixCostingModel
     public var costingOptions: CostingOptions?
     public var dateTime: TimeConstraintV1?
-    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter. Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API. NOTE: This has no effect on the OSRM response format. */
+    /** If greater than zero, attempts to include elevation along the route at regular intervals. The \"native\" internal resolution is 30m, so we recommend you use this when possible. This number is interpreted as either meters or feet depending on the unit parameter.  Elevation for route sections containing a bridge or tunnel is interpolated linearly. This doesn't always match the true elevation of the bridge/tunnel, but it prevents sharp artifacts from the surrounding terrain. This functionality is unique to the routing endpoints and is not available via the elevation API.  NOTE: This has no effect on the OSRM response format. */
     public var elevationInterval: Float? = 0.0
+    /** Adjusts the cost of traversing roads matched to each input line. Factors above 1 discourage traversal. Factors below 1 favor traversal where the backend permits them. An omitted factor defaults to 1. Current road closures can affect how Valhalla matches line endpoints, regardless of the request's traffic profile. */
+    public var linearCostFactors: [LinearCostFactorsInner]?
 
-    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, filters: AnnotationFilters? = nil, id: String? = nil, locations: [Coordinate], costing: MatrixCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, elevationInterval: Float? = 0.0) {
+    public init(units: DistanceUnit? = nil, language: RoutingLanguages? = nil, directionsType: DirectionsType? = .instructions, format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, turnLanes: Bool? = false, adminCrossings: Bool? = false, shapeFormat: ShapeFormat? = .polyline6, filters: AnnotationFilters? = nil, id: String? = nil, locations: [Coordinate], costing: MatrixCostingModel, costingOptions: CostingOptions? = nil, dateTime: TimeConstraintV1? = nil, elevationInterval: Float? = 0.0, linearCostFactors: [LinearCostFactorsInner]? = nil) {
         self.units = units
         self.language = language
         self.directionsType = directionsType
         self.format = format
         self.bannerInstructions = bannerInstructions
         self.voiceInstructions = voiceInstructions
+        self.turnLanes = turnLanes
+        self.adminCrossings = adminCrossings
+        self.shapeFormat = shapeFormat
         self.filters = filters
         self.id = id
         self.locations = locations
@@ -58,6 +74,7 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         self.costingOptions = costingOptions
         self.dateTime = dateTime
         self.elevationInterval = elevationInterval
+        self.linearCostFactors = linearCostFactors
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -67,6 +84,9 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         case format
         case bannerInstructions = "banner_instructions"
         case voiceInstructions = "voice_instructions"
+        case turnLanes = "turn_lanes"
+        case adminCrossings = "admin_crossings"
+        case shapeFormat = "shape_format"
         case filters
         case id
         case locations
@@ -74,6 +94,7 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         case costingOptions = "costing_options"
         case dateTime = "date_time"
         case elevationInterval = "elevation_interval"
+        case linearCostFactors = "linear_cost_factors"
     }
 
     // Encodable protocol methods
@@ -86,6 +107,9 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(format, forKey: .format)
         try container.encodeIfPresent(bannerInstructions, forKey: .bannerInstructions)
         try container.encodeIfPresent(voiceInstructions, forKey: .voiceInstructions)
+        try container.encodeIfPresent(turnLanes, forKey: .turnLanes)
+        try container.encodeIfPresent(adminCrossings, forKey: .adminCrossings)
+        try container.encodeIfPresent(shapeFormat, forKey: .shapeFormat)
         try container.encodeIfPresent(filters, forKey: .filters)
         try container.encodeIfPresent(id, forKey: .id)
         try container.encode(locations, forKey: .locations)
@@ -93,6 +117,7 @@ public struct OptimizedRouteRequest: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(costingOptions, forKey: .costingOptions)
         try container.encodeIfPresent(dateTime, forKey: .dateTime)
         try container.encodeIfPresent(elevationInterval, forKey: .elevationInterval)
+        try container.encodeIfPresent(linearCostFactors, forKey: .linearCostFactors)
     }
 }
 

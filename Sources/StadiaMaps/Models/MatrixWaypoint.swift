@@ -13,18 +13,22 @@ import Foundation
 public struct MatrixWaypoint: Codable, JSONEncodable, Hashable {
     public static let latRule = NumericRule<Double>(minimum: -90, exclusiveMinimum: false, maximum: 90, exclusiveMaximum: false, multipleOf: nil)
     public static let lonRule = NumericRule<Double>(minimum: -180, exclusiveMinimum: false, maximum: 180, exclusiveMaximum: false, multipleOf: nil)
+    public static let searchCutoffRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     /** The latitude of a point in the shape. */
     public var lat: Double
     /** The longitude of a point in the shape. */
     public var lon: Double
+    /** A label echoed for this location in verbose matrix responses. */
+    public var name: String?
     /** The cutoff (in meters) at which we will assume the input is too far away from civilisation to be worth correlating to the nearest graph elements. The default is 35 km. */
     public var searchCutoff: Int?
     /** Optional departure time for this specific waypoint in `YYYY-MM-DDTHH:MM` format. On matrix requests, per-waypoint date_time drives time-dependent routing behavior (e.g., accounting for traffic conditions at different times for different origins). Cannot be combined with a root-level `date_time`. */
     public var dateTime: String?
 
-    public init(lat: Double, lon: Double, searchCutoff: Int? = nil, dateTime: String? = nil) {
+    public init(lat: Double, lon: Double, name: String? = nil, searchCutoff: Int? = nil, dateTime: String? = nil) {
         self.lat = lat
         self.lon = lon
+        self.name = name
         self.searchCutoff = searchCutoff
         self.dateTime = dateTime
     }
@@ -32,6 +36,7 @@ public struct MatrixWaypoint: Codable, JSONEncodable, Hashable {
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case lat
         case lon
+        case name
         case searchCutoff = "search_cutoff"
         case dateTime = "date_time"
     }
@@ -42,6 +47,7 @@ public struct MatrixWaypoint: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(lat, forKey: .lat)
         try container.encode(lon, forKey: .lon)
+        try container.encodeIfPresent(name, forKey: .name)
         try container.encodeIfPresent(searchCutoff, forKey: .searchCutoff)
         try container.encodeIfPresent(dateTime, forKey: .dateTime)
     }

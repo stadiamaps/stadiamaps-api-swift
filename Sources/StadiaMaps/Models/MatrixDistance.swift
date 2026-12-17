@@ -11,27 +11,43 @@ import Foundation
 #endif
 
 public struct MatrixDistance: Codable, JSONEncodable, Hashable {
-    /** The distance (in `units`) between the location in `sources` at `from_index` and the location in `targets` at `to_index`. This value may be 0 in the case that the source and destination are the same, and `null` if no route was found between the locations. */
+    /** The distance (in `units`) between the location in `sources` at `from_index` and the location in `targets` at `to_index`.  This value may be 0 in the case that the source and destination are the same, and `null` if no route was found between the locations. */
     public var distance: Double?
-    /** The travel time (in seconds) between the location in `sources` at `from_index` and the location in `targets` at `to_index`. This value may be 0 in the case that the source and destination are the same, and `null` if no route was found between the locations. */
+    /** The travel time (in seconds) between the location in `sources` at `from_index` and the location in `targets` at `to_index`.  This value may be 0 in the case that the source and destination are the same, and `null` if no route was found between the locations. */
     public var time: Int?
+    /** The routing cost for this connection, or `null` if no route was found. */
+    public var cost: Double?
     /** The index of the start location in the `sources` array. */
     public var fromIndex: Int
     /** The index of the end location in the `targets` array. */
     public var toIndex: Int
+    /** When a user will arrive at/depart from this location (when time-dependent routing is enabled). */
+    public var dateTime: String?
+    /** The UTC offset associated with `date_time`. */
+    public var timeZoneOffset: String?
+    /** The IANA time zone name associated with `date_time`. */
+    public var timeZoneName: String?
 
-    public init(distance: Double?, time: Int?, fromIndex: Int, toIndex: Int) {
+    public init(distance: Double?, time: Int?, cost: Double? = nil, fromIndex: Int, toIndex: Int, dateTime: String? = nil, timeZoneOffset: String? = nil, timeZoneName: String? = nil) {
         self.distance = distance
         self.time = time
+        self.cost = cost
         self.fromIndex = fromIndex
         self.toIndex = toIndex
+        self.dateTime = dateTime
+        self.timeZoneOffset = timeZoneOffset
+        self.timeZoneName = timeZoneName
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case distance
         case time
+        case cost
         case fromIndex = "from_index"
         case toIndex = "to_index"
+        case dateTime = "date_time"
+        case timeZoneOffset = "time_zone_offset"
+        case timeZoneName = "time_zone_name"
     }
 
     // Encodable protocol methods
@@ -40,7 +56,11 @@ public struct MatrixDistance: Codable, JSONEncodable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(distance, forKey: .distance)
         try container.encode(time, forKey: .time)
+        try container.encodeIfPresent(cost, forKey: .cost)
         try container.encode(fromIndex, forKey: .fromIndex)
         try container.encode(toIndex, forKey: .toIndex)
+        try container.encodeIfPresent(dateTime, forKey: .dateTime)
+        try container.encodeIfPresent(timeZoneOffset, forKey: .timeZoneOffset)
+        try container.encodeIfPresent(timeZoneName, forKey: .timeZoneName)
     }
 }

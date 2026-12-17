@@ -21,14 +21,19 @@ public struct OsrmRoute: Codable, JSONEncodable, Hashable {
     public var weight: Double?
     /** The routing profile (costing) used for the route. */
     public var weightName: String?
+    public var voiceLocale: RoutingLanguages?
+    /** Base64-encoded OpenLR location references, one per graph edge in traversal order. This is only included for requests with `linear_references` set to `true`. */
+    public var linearReferences: [String]?
     public var legs: [OsrmRouteLeg]
 
-    public init(distance: Double, duration: Double, geometry: String, weight: Double? = nil, weightName: String? = nil, legs: [OsrmRouteLeg]) {
+    public init(distance: Double, duration: Double, geometry: String, weight: Double? = nil, weightName: String? = nil, voiceLocale: RoutingLanguages? = nil, linearReferences: [String]? = nil, legs: [OsrmRouteLeg]) {
         self.distance = distance
         self.duration = duration
         self.geometry = geometry
         self.weight = weight
         self.weightName = weightName
+        self.voiceLocale = voiceLocale
+        self.linearReferences = linearReferences
         self.legs = legs
     }
 
@@ -38,6 +43,8 @@ public struct OsrmRoute: Codable, JSONEncodable, Hashable {
         case geometry
         case weight
         case weightName = "weight_name"
+        case voiceLocale
+        case linearReferences = "linear_references"
         case legs
     }
 
@@ -50,6 +57,8 @@ public struct OsrmRoute: Codable, JSONEncodable, Hashable {
         try container.encode(geometry, forKey: .geometry)
         try container.encodeIfPresent(weight, forKey: .weight)
         try container.encodeIfPresent(weightName, forKey: .weightName)
+        try container.encodeIfPresent(voiceLocale, forKey: .voiceLocale)
+        try container.encodeIfPresent(linearReferences, forKey: .linearReferences)
         try container.encode(legs, forKey: .legs)
     }
 }

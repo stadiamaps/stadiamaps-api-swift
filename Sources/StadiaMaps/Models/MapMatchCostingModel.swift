@@ -24,7 +24,6 @@ public enum MapMatchCostingModel: String, Codable, CaseIterable {
     case truckTraffic = "truck_traffic"
     case truckTrafficPremium = "truck_traffic_premium"
     case bicycle
-    case bikeshare
     case motorScooter = "motor_scooter"
     case motorcycle
     case pedestrian

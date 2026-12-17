@@ -10,6 +10,7 @@ import Foundation
     import AnyCodable
 #endif
 
+/** Costing options for low-speed vehicle routing. */
 public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
     public enum VehicleType: String, Codable, CaseIterable {
         case lowSpeedVehicle = "low_speed_vehicle"
@@ -35,6 +36,8 @@ public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
     public var servicePenalty: Int?
     /** A factor that multiplies the cost when service roads are encountered. The default is 1.2 for cars and busses, and 1 for trucks, motor scooters, and motorcycles. */
     public var serviceFactor: Double? = 1
+    /** A penalty in seconds for entering a road marked for destination access only. */
+    public var destinationOnlyPenalty: Double?
     /** A measure of willingness to take living streets. Values near 0 attempt to avoid them, and values near 1 will favour them. Note that as some routes may be impossible without living streets, 0 does not guarantee avoidance of them. The default value is 0 for trucks; 0.1 for other motor vehicles; 0.5 for bicycles; and 0.6 for pedestrians. */
     public var useLivingStreets: Double?
     /** A measure of willingness to take ferries. Values near 0 attempt to avoid ferries, and values near 1 will favour them. Note that as some routes may be impossible without ferries, 0 does not guarantee avoidance of them. */
@@ -45,26 +48,28 @@ public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
     public var ignoreNonVehicularRestrictions: Bool?
     /** If set to true, ignores directional restrictions on roads. Useful for matching GPS traces to the road network regardless of restrictions. */
     public var ignoreOneways: Bool?
+    /** Allows routing across roads that are marked as under construction. */
+    public var ignoreConstruction: Bool? = false
     /** A penalty (in seconds) for accessing private roads. */
     public var privateAccessPenalty: Double? = 450
     /** A penalty (in seconds) for using alleys. */
     public var alleyPenalty: Double?
-    /** The estimated cost (in seconds) when a rail ferry is encountered. Only applies to costing models that support rail ferries (auto, truck, motorcycle). */
+    /** The estimated cost (in seconds) when a rail ferry is encountered. Applies to auto, bus, taxi, and truck costing. */
     public var railFerryCost: Int? = 300
-    /** A measure of willingness to take rail ferries. Values near 0 attempt to avoid rail ferries, and values near 1 will favor them. Note that as some routes may be impossible without rail ferries, 0 does not guarantee avoidance of them. Only applies to auto, truck, and motorcycle costing. */
+    /** A measure of willingness to take rail ferries. Values near 0 attempt to avoid rail ferries, and values near 1 will favor them. Note that as some routes may be impossible without rail ferries, 0 does not guarantee avoidance of them. Applies to auto, bus, taxi, and truck costing. */
     public var useRailFerry: Double? = 0.4
     /** If set to true, ignores access restrictions for the route. */
     public var ignoreAccess: Bool? = false
     /** The estimated cost (in seconds) when a ferry is encountered. */
     public var ferryCost: Int? = 300
-    /** The type of vehicle: * low_speed_vehicle (BETA): a low-speed vehicle which falls under a different regulatory and licensing regime than automobiles (ex: LSV in the US and Canada, Quadricycles in the EU, etc.) * golf_cart: a street legal golf cart that is under a similar regulator regime as the generic LSV laws, but may need to follow special paths when available or abide by restrictions specific to golf carts. */
+    /** The type of vehicle:  * low_speed_vehicle (BETA): a low-speed vehicle which falls under a different regulatory and licensing regime than automobiles (ex: LSV in the US and Canada, Quadricycles in the EU, etc.) * golf_cart: a street legal golf cart that is under a similar regulator regime as the generic LSV laws, but may need to follow special paths when available or abide by restrictions specific to golf carts. */
     public var vehicleType: VehicleType? = .lowSpeedVehicle
-    /** The top speed (in kph) that the vehicle is capable of travelling. This impacts travel time calculations as well as which roads are preferred. A very low speed vehicle will tend to prefer lower speed roads even in the presence of other legal routes. */
+    /** The top speed (in kph) that the vehicle is capable of travelling.  This impacts travel time calculations as well as which roads are preferred. A very low speed vehicle will tend to prefer lower speed roads even in the presence of other legal routes. */
     public var topSpeed: Int? = 35
     /** The maximum speed limit for highways on which it is legal for the vehicle to travel. Defaults to 57 (kph; around 35 mph). Acceptable values range from 20 to 80. Highways with *tagged* speed limits higher than this value will not be routed over (some caveats apply; this feature is still BETA). */
     public var maxAllowedSpeedLimit: Int? = 57
 
-    public init(maneuverPenalty: Int? = 5, gateCost: Int? = 15, gatePenalty: Int? = 300, countryCrossingCost: Int? = 600, countryCrossingPenalty: Int? = 0, servicePenalty: Int? = nil, serviceFactor: Double? = 1, useLivingStreets: Double? = nil, useFerry: Double? = 0.5, ignoreRestrictions: Bool? = nil, ignoreNonVehicularRestrictions: Bool? = nil, ignoreOneways: Bool? = nil, privateAccessPenalty: Double? = 450, alleyPenalty: Double? = nil, railFerryCost: Int? = 300, useRailFerry: Double? = 0.4, ignoreAccess: Bool? = false, ferryCost: Int? = 300, vehicleType: VehicleType? = .lowSpeedVehicle, topSpeed: Int? = 35, maxAllowedSpeedLimit: Int? = 57) {
+    public init(maneuverPenalty: Int? = 5, gateCost: Int? = 15, gatePenalty: Int? = 300, countryCrossingCost: Int? = 600, countryCrossingPenalty: Int? = 0, servicePenalty: Int? = nil, serviceFactor: Double? = 1, destinationOnlyPenalty: Double? = nil, useLivingStreets: Double? = nil, useFerry: Double? = 0.5, ignoreRestrictions: Bool? = nil, ignoreNonVehicularRestrictions: Bool? = nil, ignoreOneways: Bool? = nil, ignoreConstruction: Bool? = false, privateAccessPenalty: Double? = 450, alleyPenalty: Double? = nil, railFerryCost: Int? = 300, useRailFerry: Double? = 0.4, ignoreAccess: Bool? = false, ferryCost: Int? = 300, vehicleType: VehicleType? = .lowSpeedVehicle, topSpeed: Int? = 35, maxAllowedSpeedLimit: Int? = 57) {
         self.maneuverPenalty = maneuverPenalty
         self.gateCost = gateCost
         self.gatePenalty = gatePenalty
@@ -72,11 +77,13 @@ public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
         self.countryCrossingPenalty = countryCrossingPenalty
         self.servicePenalty = servicePenalty
         self.serviceFactor = serviceFactor
+        self.destinationOnlyPenalty = destinationOnlyPenalty
         self.useLivingStreets = useLivingStreets
         self.useFerry = useFerry
         self.ignoreRestrictions = ignoreRestrictions
         self.ignoreNonVehicularRestrictions = ignoreNonVehicularRestrictions
         self.ignoreOneways = ignoreOneways
+        self.ignoreConstruction = ignoreConstruction
         self.privateAccessPenalty = privateAccessPenalty
         self.alleyPenalty = alleyPenalty
         self.railFerryCost = railFerryCost
@@ -96,11 +103,13 @@ public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
         case countryCrossingPenalty = "country_crossing_penalty"
         case servicePenalty = "service_penalty"
         case serviceFactor = "service_factor"
+        case destinationOnlyPenalty = "destination_only_penalty"
         case useLivingStreets = "use_living_streets"
         case useFerry = "use_ferry"
         case ignoreRestrictions = "ignore_restrictions"
         case ignoreNonVehicularRestrictions = "ignore_non_vehicular_restrictions"
         case ignoreOneways = "ignore_oneways"
+        case ignoreConstruction = "ignore_construction"
         case privateAccessPenalty = "private_access_penalty"
         case alleyPenalty = "alley_penalty"
         case railFerryCost = "rail_ferry_cost"
@@ -123,11 +132,13 @@ public struct LowSpeedVehicleCostingOptions: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(countryCrossingPenalty, forKey: .countryCrossingPenalty)
         try container.encodeIfPresent(servicePenalty, forKey: .servicePenalty)
         try container.encodeIfPresent(serviceFactor, forKey: .serviceFactor)
+        try container.encodeIfPresent(destinationOnlyPenalty, forKey: .destinationOnlyPenalty)
         try container.encodeIfPresent(useLivingStreets, forKey: .useLivingStreets)
         try container.encodeIfPresent(useFerry, forKey: .useFerry)
         try container.encodeIfPresent(ignoreRestrictions, forKey: .ignoreRestrictions)
         try container.encodeIfPresent(ignoreNonVehicularRestrictions, forKey: .ignoreNonVehicularRestrictions)
         try container.encodeIfPresent(ignoreOneways, forKey: .ignoreOneways)
+        try container.encodeIfPresent(ignoreConstruction, forKey: .ignoreConstruction)
         try container.encodeIfPresent(privateAccessPenalty, forKey: .privateAccessPenalty)
         try container.encodeIfPresent(alleyPenalty, forKey: .alleyPenalty)
         try container.encodeIfPresent(railFerryCost, forKey: .railFerryCost)

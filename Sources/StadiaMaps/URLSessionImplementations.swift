@@ -5,7 +5,10 @@
 //
 
 import Foundation
-#if !os(macOS)
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+#if canImport(MobileCoreServices)
     import MobileCoreServices
 #endif
 #if canImport(UniformTypeIdentifiers)
@@ -130,7 +133,7 @@ open class URLSessionRequestBuilder<T>: RequestBuilder<T> {
         case .options, .post, .put, .patch, .delete, .trace, .connect:
             let contentType = headers["Content-Type"] ?? "application/json"
 
-            if contentType.hasPrefix("application/") && contentType.contains("json") {
+            if contentType.hasPrefix("application/"), contentType.contains("json") {
                 encoding = JSONDataEncoding()
             } else if contentType.hasPrefix("multipart/form-data") {
                 encoding = FormDataEncoding(contentTypeForFormPart: contentTypeForFormPart(fileURL:))
@@ -356,15 +359,13 @@ private class SessionDelegate: NSObject, URLSessionTaskDelegate {
 
         if let taskDidReceiveChallenge = challengeHandlerStore[task.taskIdentifier] {
             (disposition, credential) = taskDidReceiveChallenge(session, task, challenge)
+        } else if challenge.previousFailureCount > 0 {
+            disposition = .rejectProtectionSpace
         } else {
-            if challenge.previousFailureCount > 0 {
-                disposition = .rejectProtectionSpace
-            } else {
-                credential = credentialStore[task.taskIdentifier] ?? session.configuration.urlCredentialStorage?.defaultCredential(for: challenge.protectionSpace)
+            credential = credentialStore[task.taskIdentifier] ?? session.configuration.urlCredentialStorage?.defaultCredential(for: challenge.protectionSpace)
 
-                if credential != nil {
-                    disposition = .useCredential
-                }
+            if credential != nil {
+                disposition = .useCredential
             }
         }
 
@@ -558,16 +559,15 @@ private class FormDataEncoding: ParameterEncoding {
                 if let utType = UTType(filenameExtension: pathExtension) {
                     return utType.preferredMIMEType ?? "application/octet-stream"
                 }
-            #else
-                return "application/octet-stream"
             #endif
         } else {
-            if let uti = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, pathExtension as NSString, nil)?.takeRetainedValue(),
-               let mimetype = UTTypeCopyPreferredTagWithClass(uti, kUTTagClassMIMEType)?.takeRetainedValue()
-            {
-                return mimetype as String
-            }
-            return "application/octet-stream"
+            #if canImport(MobileCoreServices)
+                if let uti = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, pathExtension as NSString, nil)?.takeRetainedValue(),
+                   let mimetype = UTTypeCopyPreferredTagWithClass(uti, kUTTagClassMIMEType)?.takeRetainedValue()
+                {
+                    return mimetype as String
+                }
+            #endif
         }
         return "application/octet-stream"
     }

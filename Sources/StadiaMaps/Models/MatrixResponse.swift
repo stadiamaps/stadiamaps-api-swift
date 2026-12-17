@@ -17,15 +17,15 @@ public struct MatrixResponse: Codable, JSONEncodable, Hashable {
     /** An identifier to disambiguate requests (echoed by the server). */
     public var id: String?
     /** The list of starting locations determined by snapping to the nearest appropriate point on the road network for the routing profile. All locations appear in the same order as the input. */
-    public var sources: [Coordinate]
+    public var sources: [MatrixResponseWaypoint]
     /** The list of ending locations determined by snapping to the nearest appropriate point on the road network for the routing profile. All locations appear in the same order as the input. */
-    public var targets: [Coordinate]
-    /** The matrix of starting and ending locations, along with the computed distance and travel time. The array is row-ordered. This means that the time and distance from the first location to all others forms the first row of the array, followed by the time and distance from the second source location to all target locations, etc. */
+    public var targets: [MatrixResponseWaypoint]
+    /** The matrix of connections. Each row represents one source, with columns in target order. */
     public var sourcesToTargets: [[MatrixDistance]]
     public var warnings: [Warning]?
     public var units: RoutingLongUnits
 
-    public init(id: String? = nil, sources: [Coordinate], targets: [Coordinate], sourcesToTargets: [[MatrixDistance]], warnings: [Warning]? = nil, units: RoutingLongUnits) {
+    public init(id: String? = nil, sources: [MatrixResponseWaypoint], targets: [MatrixResponseWaypoint], sourcesToTargets: [[MatrixDistance]], warnings: [Warning]? = nil, units: RoutingLongUnits) {
         self.id = id
         self.sources = sources
         self.targets = targets

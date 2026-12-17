@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Version 9.0.0 - 2026-12-17
+
+Generated from OpenAPI spec version 12.0.0.
+
+### Added
+
+- Standard routing adds `auto_pedestrian`,
+  which finds parking near the destination
+  and routes the final leg on foot.
+  Standard routes, optimized routes, and matrices now accept [linear cost factors](https://docs.stadiamaps.com/guides/getting-the-best-routes-with-valhalla-turn-by-turn-directions-apis/#linear-cost-factors)
+  to favor or discourage traversal of selected roads.
+- Routing adds Arabic (Saudi Arabia), Australian English, Hebrew, Korean,
+  Mongolian, Vietnamese, and Simplified Chinese instructions.
+  Route responses can include turn lanes, administrative crossings, and floor-level changes.
+- Isochrones now support a reverse parameter!
+- Matrix responses expose significantly more location-level detail than before.
+- Nearest Roads and Trace Attributes expose additional road
+  metadata, including numeric speed limits or `"unlimited"` when available.
+
+### Changed
+
+Map matching now supports the OSRM response format!
+`RoutingAPI.mapMatch` and its request builder now return a `MapMatch200Response`.
+As with directions, you'll need to match on the response before accessing the trip.
+For example, if you're using the default format:
+
+```diff
+- let response = try await RoutingAPI.mapMatch(mapMatchRequest: request)
++ let result = try await RoutingAPI.mapMatch(mapMatchRequest: request)
++ guard case let .typeMapMatchRouteResponse(response) = result else { return }
+  let trip = response.trip
+```
+
+If you request the OSRM format, you'll get `.typeOsrmMapMatchResponse` instead.
+
+- `MapMatchRequest.durations` previously accepted a single integer.
+  It now takes an array of `Double` values, one for each pair of successive points.
+  For example, if you recorded three points ten seconds apart, you'd pass `durations: [10.0, 10.0]`.
+- Missing elevations now show up as `nil` in `HeightResponse.height` and `rangeHeight`.
+  The indices still match the input points, so be careful about filtering out the `nil` values.
+- Matrix sources and targets can now include a name.
+  If you explicitly typed these as `Coordinate`, you'll need to use `MatrixResponseWaypoint` instead.
+  If you just access `.lat` and `.lon`, your code will compile as-is.
+- Trace Attributes and Nearest Roads now use the `SpeedLimit` enum.
+  `TraceEdge.speedLimit` is still optional, but you'll need to match on `.typeInt(let limit)`
+  to get the numeric value. Roads with no speed limit can return `.typeString("unlimited")`.
+- Trace Attributes now reports floor levels along an edge as inclusive ranges (`EdgeLevelRange`).
+- Some generated model initializers have changed their argument order.
+
+### Removed
+
+- Removed `GeoJSONGeometry`, `GeoJSONLineString` and `GeoJSONPolygon`.
+
 ## Version 8.1.0 - 2026-04-27
 
 ### Added

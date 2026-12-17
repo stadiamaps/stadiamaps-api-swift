@@ -10,6 +10,7 @@ import Foundation
     import AnyCodable
 #endif
 
+/** Costing options by vehicle type. */
 public struct CostingOptions: Codable, JSONEncodable, Hashable {
     public var auto: AutoCostingOptions?
     public var bus: AutoCostingOptions?

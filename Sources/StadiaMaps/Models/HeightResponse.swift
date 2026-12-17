@@ -19,16 +19,18 @@ public struct HeightResponse: Codable, JSONEncodable, Hashable {
     /** The input polyline. */
     public var encodedPolyline: String?
     /** The list of heights for each point, in meters. Present only if `range` is `false`. Null values indicate missing data. */
-    public var height: [Float]?
+    public var height: [Float?]?
     /** The list of ranges and heights for each point in the shape, where each entry is an array of length 2. Present only if `range` is `true`.  In each pair, the first element represents the range or distance along the input locations. It is the cumulative distance along the previous coordinates in the shape up to the current coordinate. This value for the first coordinate in the shape will always be 0. The second element in the pair represents the height or elevation at the associated coordinate. The height is null if no height data exists for a given location. Both values are expressed in meters. */
-    public var rangeHeight: [[Float]]?
+    public var rangeHeight: [[Float?]]?
+    public var warnings: [Warning]?
 
-    public init(id: String? = nil, shape: [Coordinate]? = nil, encodedPolyline: String? = nil, height: [Float]? = nil, rangeHeight: [[Float]]? = nil) {
+    public init(id: String? = nil, shape: [Coordinate]? = nil, encodedPolyline: String? = nil, height: [Float?]? = nil, rangeHeight: [[Float?]]? = nil, warnings: [Warning]? = nil) {
         self.id = id
         self.shape = shape
         self.encodedPolyline = encodedPolyline
         self.height = height
         self.rangeHeight = rangeHeight
+        self.warnings = warnings
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -37,6 +39,7 @@ public struct HeightResponse: Codable, JSONEncodable, Hashable {
         case encodedPolyline = "encoded_polyline"
         case height
         case rangeHeight = "range_height"
+        case warnings
     }
 
     // Encodable protocol methods
@@ -48,6 +51,7 @@ public struct HeightResponse: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(encodedPolyline, forKey: .encodedPolyline)
         try container.encodeIfPresent(height, forKey: .height)
         try container.encodeIfPresent(rangeHeight, forKey: .rangeHeight)
+        try container.encodeIfPresent(warnings, forKey: .warnings)
     }
 }
 

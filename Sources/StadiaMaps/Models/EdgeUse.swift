@@ -24,13 +24,18 @@ public enum EdgeUse: String, Codable, CaseIterable {
     case culdesac
     case livingStreet = "living_street"
     case serviceRoad = "service_road"
+    case cycleStreet = "cycle_street"
     case cycleway
     case mountainBike = "mountain_bike"
     case sidewalk
     case footway
+    case elevator
     case steps
+    case ladder
+    case escalator
     case path
     case pedestrian
+    case platform
     case pedestrianCrossing = "pedestrian_crossing"
     case bridleway
     case restArea = "rest_area"
@@ -43,4 +48,5 @@ public enum EdgeUse: String, Codable, CaseIterable {
     case egressConnection = "egress_connection"
     case platformConnection = "platform_connection"
     case transitConnection = "transit_connection"
+    case construction
 }

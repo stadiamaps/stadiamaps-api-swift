@@ -41,12 +41,16 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         case returnBikeAtBikeShare = "ReturnBikeAtBikeShare"
     }
 
-    /** The type of route maneuver.  | Code | Type                                | |------|-------------------------------------| | 0    | None                                | | 1    | Start                               | | 2    | Start right                         | | 3    | Start left                          | | 4    | Destination                         | | 5    | Destination right                   | | 6    | Destination left                    | | 7    | Becomes                             | | 8    | Continue                            | | 9    | Slight right                        | | 10   | Right                               | | 11   | Sharp right                         | | 12   | U-turn right                        | | 13   | U-turn left                         | | 14   | Sharp left                          | | 15   | Left                                | | 16   | Slight left                         | | 17   | Ramp straight                       | | 18   | Ramp right                          | | 19   | Ramp left                           | | 20   | Exit right                          | | 21   | Exit left                           | | 22   | Stay straight                       | | 23   | Stay right                          | | 24   | Stay left                           | | 25   | Merge                               | | 26   | Enter roundabout                    | | 27   | Exit roundabout                     | | 28   | Enter ferry                         | | 29   | Exit ferry                          | | 30   | Transit                             | | 31   | Transit transfer                    | | 32   | Transit remain on                   | | 33   | Transit connection start            | | 34   | Transit connection transfer         | | 35   | Transit connection destination      | | 36   | Post-transit connection destination | | 37   | Merge right                         | | 38   | Merge left                          |  */
+    public static let bearingBeforeRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 359, exclusiveMaximum: false, multipleOf: nil)
+    public static let bearingAfterRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: 359, exclusiveMaximum: false, multipleOf: nil)
+    /** The type of route maneuver.  | Code | Type                                | |------|-------------------------------------| | 0    | None                                | | 1    | Start                               | | 2    | Start right                         | | 3    | Start left                          | | 4    | Destination                         | | 5    | Destination right                   | | 6    | Destination left                    | | 7    | Becomes                             | | 8    | Continue                            | | 9    | Slight right                        | | 10   | Right                               | | 11   | Sharp right                         | | 12   | U-turn right                        | | 13   | U-turn left                         | | 14   | Sharp left                          | | 15   | Left                                | | 16   | Slight left                         | | 17   | Ramp straight                       | | 18   | Ramp right                          | | 19   | Ramp left                           | | 20   | Exit right                          | | 21   | Exit left                           | | 22   | Stay straight                       | | 23   | Stay right                          | | 24   | Stay left                           | | 25   | Merge                               | | 26   | Enter roundabout                    | | 27   | Exit roundabout                     | | 28   | Enter ferry                         | | 29   | Exit ferry                          | | 30   | Transit                             | | 31   | Transit transfer                    | | 32   | Transit remain on                   | | 33   | Transit connection start            | | 34   | Transit connection transfer         | | 35   | Transit connection destination      | | 36   | Post-transit connection destination | | 37   | Merge right                         | | 38   | Merge left                          | | 39   | Enter elevator                      | | 40   | Enter stairs                        | | 41   | Enter escalator                     | | 42   | Enter building                      | | 43   | Exit building                       | | 44   | Change level                        | | 45   | Park vehicle                        |  */
     public var type: Int
     /** The written maneuver instruction. */
     public var instruction: String
     /** Text suitable for use as a verbal navigation alert. */
     public var verbalTransitionAlertInstruction: String?
+    /** A brief spoken instruction for the transition. */
+    public var verbalSuccinctTransitionInstruction: String?
     /** Text suitable for use as a verbal navigation alert immediately prior to the maneuver transition. */
     public var verbalPreTransitionInstruction: String?
     /** Text suitable for use as a verbal navigation alert immediately after to the maneuver transition. */
@@ -63,6 +67,12 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
     public var beginShapeIndex: Int
     /** The index into the list of shape points for the end of the maneuver. */
     public var endShapeIndex: Int
+    /** Clockwise degrees from north before the maneuver. Omitted at departure. */
+    public var bearingBefore: Int?
+    /** Clockwise degrees from north after the maneuver. Omitted at arrival. */
+    public var bearingAfter: Int?
+    /** Turn lanes on the approach to this maneuver, in left-to-right order as seen by the driver. Included when turn lanes are requested and we have data for at least two lanes on the approach. `active` highlights recommended lanes and `valid` lists usable alternatives. Each lane entry has at most one of these fields. When both are absent, there is no particular \"best\" lane. */
+    public var lanes: [RouteManeuverLanesInner]?
     /** True any portion of the maneuver is subject to a toll. */
     public var toll: Bool? = false
     /** True any portion of the maneuver is unpaved or has portions of rough pavement. */
@@ -75,13 +85,13 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
     /** The exit number of the roundabout to take after entering. */
     public var roundaboutExitCount: Int?
     /** The written departure time instruction (typically used in a transit maneuver). */
-    public var departInstruction: Int?
+    public var departInstruction: String?
     /** Text suitable for use as a verbal departure time instruction (typically used in a transit maneuver). */
-    public var verbalDepartInstruction: Int?
+    public var verbalDepartInstruction: String?
     /** The written arrival time instruction (typically used in a transit maneuver). */
-    public var arriveInstruction: Int?
+    public var arriveInstruction: String?
     /** Text suitable for use as a verbal departure time instruction (typically used in a transit maneuver). */
-    public var verbalArriveInstruction: Int?
+    public var verbalArriveInstruction: String?
     /** Public transit info (not currently supported). */
     public var transitInfo: [String: AnyCodable]?
     /** True if the `verbal_pre_transition_instruction` has been appended with the verbal instruction of the next maneuver. */
@@ -92,10 +102,11 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
     /** Describes a bike share action when using bikeshare routing. */
     public var bssManeuverType: BssManeuverType?
 
-    public init(type: Int, instruction: String, verbalTransitionAlertInstruction: String? = nil, verbalPreTransitionInstruction: String? = nil, verbalPostTransitionInstruction: String? = nil, streetNames: [String]? = nil, beginStreetNames: [String]? = nil, time: Double, length: Double, beginShapeIndex: Int, endShapeIndex: Int, toll: Bool? = false, rough: Bool? = false, gate: Bool? = false, ferry: Bool? = false, sign: ManeuverSign? = nil, roundaboutExitCount: Int? = nil, departInstruction: Int? = nil, verbalDepartInstruction: Int? = nil, arriveInstruction: Int? = nil, verbalArriveInstruction: Int? = nil, transitInfo: [String: AnyCodable]? = nil, verbalMultiCue: Bool? = false, travelMode: TravelMode, travelType: TravelType, bssManeuverType: BssManeuverType? = nil) {
+    public init(type: Int, instruction: String, verbalTransitionAlertInstruction: String? = nil, verbalSuccinctTransitionInstruction: String? = nil, verbalPreTransitionInstruction: String? = nil, verbalPostTransitionInstruction: String? = nil, streetNames: [String]? = nil, beginStreetNames: [String]? = nil, time: Double, length: Double, beginShapeIndex: Int, endShapeIndex: Int, bearingBefore: Int? = nil, bearingAfter: Int? = nil, lanes: [RouteManeuverLanesInner]? = nil, toll: Bool? = false, rough: Bool? = false, gate: Bool? = false, ferry: Bool? = false, sign: ManeuverSign? = nil, roundaboutExitCount: Int? = nil, departInstruction: String? = nil, verbalDepartInstruction: String? = nil, arriveInstruction: String? = nil, verbalArriveInstruction: String? = nil, transitInfo: [String: AnyCodable]? = nil, verbalMultiCue: Bool? = false, travelMode: TravelMode, travelType: TravelType, bssManeuverType: BssManeuverType? = nil) {
         self.type = type
         self.instruction = instruction
         self.verbalTransitionAlertInstruction = verbalTransitionAlertInstruction
+        self.verbalSuccinctTransitionInstruction = verbalSuccinctTransitionInstruction
         self.verbalPreTransitionInstruction = verbalPreTransitionInstruction
         self.verbalPostTransitionInstruction = verbalPostTransitionInstruction
         self.streetNames = streetNames
@@ -104,6 +115,9 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         self.length = length
         self.beginShapeIndex = beginShapeIndex
         self.endShapeIndex = endShapeIndex
+        self.bearingBefore = bearingBefore
+        self.bearingAfter = bearingAfter
+        self.lanes = lanes
         self.toll = toll
         self.rough = rough
         self.gate = gate
@@ -125,6 +139,7 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         case type
         case instruction
         case verbalTransitionAlertInstruction = "verbal_transition_alert_instruction"
+        case verbalSuccinctTransitionInstruction = "verbal_succinct_transition_instruction"
         case verbalPreTransitionInstruction = "verbal_pre_transition_instruction"
         case verbalPostTransitionInstruction = "verbal_post_transition_instruction"
         case streetNames = "street_names"
@@ -133,6 +148,9 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         case length
         case beginShapeIndex = "begin_shape_index"
         case endShapeIndex = "end_shape_index"
+        case bearingBefore = "bearing_before"
+        case bearingAfter = "bearing_after"
+        case lanes
         case toll
         case rough
         case gate
@@ -157,6 +175,7 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         try container.encode(type, forKey: .type)
         try container.encode(instruction, forKey: .instruction)
         try container.encodeIfPresent(verbalTransitionAlertInstruction, forKey: .verbalTransitionAlertInstruction)
+        try container.encodeIfPresent(verbalSuccinctTransitionInstruction, forKey: .verbalSuccinctTransitionInstruction)
         try container.encodeIfPresent(verbalPreTransitionInstruction, forKey: .verbalPreTransitionInstruction)
         try container.encodeIfPresent(verbalPostTransitionInstruction, forKey: .verbalPostTransitionInstruction)
         try container.encodeIfPresent(streetNames, forKey: .streetNames)
@@ -165,6 +184,9 @@ public struct RouteManeuver: Codable, JSONEncodable, Hashable {
         try container.encode(length, forKey: .length)
         try container.encode(beginShapeIndex, forKey: .beginShapeIndex)
         try container.encode(endShapeIndex, forKey: .endShapeIndex)
+        try container.encodeIfPresent(bearingBefore, forKey: .bearingBefore)
+        try container.encodeIfPresent(bearingAfter, forKey: .bearingAfter)
+        try container.encodeIfPresent(lanes, forKey: .lanes)
         try container.encodeIfPresent(toll, forKey: .toll)
         try container.encodeIfPresent(rough, forKey: .rough)
         try container.encodeIfPresent(gate, forKey: .gate)

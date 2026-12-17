@@ -16,18 +16,32 @@ public struct ExtendedDirectionsOptions: Codable, JSONEncodable, Hashable {
         case osrm
     }
 
+    public enum ShapeFormat: String, Codable, CaseIterable {
+        case polyline6
+        case polyline5
+    }
+
     /** The output response format. The default JSON format is extremely compact and ideal for web or data-constrained use cases where you want to fetch additional attributes on demand in small chunks. The OSRM format is much richer and is configurable with significantly more info for turn-by-turn navigation use cases. */
     public var format: Format?
     /** Optionally includes helpful banners with timing information for turn-by-turn navigation. This is only available in the OSRM format. */
     public var bannerInstructions: Bool?
     /** Optionally includes voice instructions with timing information for turn-by-turn navigation. This is only available in the OSRM format. */
     public var voiceInstructions: Bool?
+    /** Includes turn-lane guidance on maneuvers in the default JSON format, where available. The OSRM format always includes lane data. */
+    public var turnLanes: Bool? = false
+    /** Includes administrative regions and boundary crossings in leg summaries in the default JSON format. The OSRM format always includes an `admins` array on each leg and includes `admin_index` on intersections by default. It omits the `admin_crossings` array. */
+    public var adminCrossings: Bool? = false
+    /** Precision of the output geometry in OSRM format. Encoded trace inputs always use polyline6. */
+    public var shapeFormat: ShapeFormat? = .polyline6
     public var filters: AnnotationFilters?
 
-    public init(format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, filters: AnnotationFilters? = nil) {
+    public init(format: Format? = nil, bannerInstructions: Bool? = nil, voiceInstructions: Bool? = nil, turnLanes: Bool? = false, adminCrossings: Bool? = false, shapeFormat: ShapeFormat? = .polyline6, filters: AnnotationFilters? = nil) {
         self.format = format
         self.bannerInstructions = bannerInstructions
         self.voiceInstructions = voiceInstructions
+        self.turnLanes = turnLanes
+        self.adminCrossings = adminCrossings
+        self.shapeFormat = shapeFormat
         self.filters = filters
     }
 
@@ -35,6 +49,9 @@ public struct ExtendedDirectionsOptions: Codable, JSONEncodable, Hashable {
         case format
         case bannerInstructions = "banner_instructions"
         case voiceInstructions = "voice_instructions"
+        case turnLanes = "turn_lanes"
+        case adminCrossings = "admin_crossings"
+        case shapeFormat = "shape_format"
         case filters
     }
 
@@ -45,6 +62,9 @@ public struct ExtendedDirectionsOptions: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(format, forKey: .format)
         try container.encodeIfPresent(bannerInstructions, forKey: .bannerInstructions)
         try container.encodeIfPresent(voiceInstructions, forKey: .voiceInstructions)
+        try container.encodeIfPresent(turnLanes, forKey: .turnLanes)
+        try container.encodeIfPresent(adminCrossings, forKey: .adminCrossings)
+        try container.encodeIfPresent(shapeFormat, forKey: .shapeFormat)
         try container.encodeIfPresent(filters, forKey: .filters)
     }
 }
